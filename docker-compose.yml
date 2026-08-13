@@ -5,22 +5,22 @@ services:
     image: ${DOCKER_USERNAME}/trip-pip-frontend:${TAG}
     container_name: trip-pip-frontend
     restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - caddy_data:/data
-      - caddy_config:/config
+    # Публичные порты 80/443 на этом хосте держит общий Traefik
+    # (/home/mr17dom1/projects/house/traefik) — этот контейнер сам ничего
+    # не публикует, только слушает :80 внутри docker-сети housekpr-network.
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.trip-pip-frontend.rule=Host(`app.trippip.ru`) || Host(`trippip.ru`) || Host(`www.trippip.ru`)"
+      # Явно закрепляем порт: образ caddy также EXPOSE'ит 443 и 2019 (admin
+      # API без аутентификации) — без этой метки Traefik может выбрать не
+      # тот порт и открыть админку Caddy наружу.
+      - "traefik.http.services.trip-pip-frontend.loadbalancer.server.port=80"
     networks:
+      - housekpr-network
       - trip-pip-network
 
 networks:
+  housekpr-network:
+    external: true
   trip-pip-network:
     external: true
-
-volumes:
-  caddy_data:
-    name: trip-pip-caddy-data
-  caddy_config:
-    name: trip-pip-caddy-config

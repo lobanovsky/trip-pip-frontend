@@ -1,15 +1,13 @@
 {
-	email evgeny.lobanovsky@gmail.com
-
-	# ВРЕМЕННО для самого первого деплоя: staging-окружение Let's Encrypt,
-	# чтобы не жечь лимиты прод-CA, пока DNS/маршрутизация ещё не проверены
-	# на реальном трафике. Сертификат будет недоверенным в браузере — это
-	# ожидаемо. После успешной проверки (см. README/план) — убрать эту
-	# строку и передеплоить на прод-CA.
-	acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
+	# TLS и публичные порты 80/443 на этом хосте держит общий Traefik
+	# (/home/mr17dom1/projects/house/traefik) — он же выпускает сертификат
+	# Let's Encrypt для этого домена. Caddy здесь работает только как
+	# внутренний HTTP-сервис на :80 внутри docker-сети, без собственного
+	# управления TLS/ACME.
+	auto_https off
 }
 
-app.trippip.ru {
+http://app.trippip.ru {
 	# handle-блоки взаимоисключающие и обрабатываются по порядку — см. dev/Caddyfile.
 	@api path /api/*
 	handle @api {
@@ -30,7 +28,9 @@ app.trippip.ru {
 	encode gzip zstd
 }
 
-trippip.ru, www.trippip.ru {
+http://trippip.ru, http://www.trippip.ru {
 	# Лендинга пока нет — временный редирект на приложение.
+	# https:// в цели редиректа — верно: снаружи клиент видит TLS,
+	# который терминирует Traefik, а не этот контейнер.
 	redir https://app.trippip.ru{uri} permanent
 }
