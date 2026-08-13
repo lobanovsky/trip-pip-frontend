@@ -1,0 +1,94 @@
+import { getSession as fetchSession } from './api/auth.js';
+import { getSession, setSession, clearSession } from './state/session.js';
+import { onUnauthenticated, onGlobalError, ApiError } from './api/client.js';
+import { createRouter } from './router.js';
+import { renderLoginPage } from './pages/login/loginPage.js';
+import { renderShell } from './pages/shell/shellLayout.js';
+import { toast } from './ui/toast.js';
+import { renderReferenceCrudPage } from './pages/referenceCrud/referenceCrudPage.js';
+import { partnersConfig, tourOperatorsConfig, payersConfig, acquisitionChannelsConfig } from './pages/referenceCrud/referenceCrudConfigs.js';
+import { touristsListPage } from './pages/tourists/touristsListPage.js';
+import { newTouristPage, editTouristPage } from './pages/tourists/touristFormPage.js';
+import { touristDetailPage } from './pages/tourists/touristDetailPage.js';
+import { applicationsListPage } from './pages/applications/applicationsListPage.js';
+import { newApplicationPage, editApplicationPage } from './pages/applications/applicationFormPage.js';
+import { applicationDetailPage } from './pages/applications/applicationDetailPage.js';
+import { usersListPage } from './pages/users/usersListPage.js';
+import { remindersPage } from './pages/dashboard/remindersPage.js';
+import { setNavigate } from './state/nav.js';
+
+const appRoot = document.getElementById('app');
+
+const routes = [
+  { pattern: '/', mount: remindersPage },
+  { pattern: '/tourists', mount: touristsListPage },
+  // /new и /:id/edit должны идти раньше /:id — роутер отдаёт первый
+  // совпавший маршрут, иначе id="new" попал бы в touristDetailPage.
+  { pattern: '/tourists/new', mount: newTouristPage },
+  { pattern: '/tourists/:id/edit', mount: editTouristPage },
+  { pattern: '/tourists/:id', mount: touristDetailPage },
+  { pattern: '/applications', mount: applicationsListPage },
+  { pattern: '/applications/new', mount: newApplicationPage },
+  { pattern: '/applications/:id/edit', mount: editApplicationPage },
+  { pattern: '/applications/:id', mount: applicationDetailPage },
+  { pattern: '/partners', mount: renderReferenceCrudPage(partnersConfig) },
+  { pattern: '/tour-operators', mount: renderReferenceCrudPage(tourOperatorsConfig) },
+  { pattern: '/payers', mount: renderReferenceCrudPage(payersConfig) },
+  { pattern: '/acquisition-channels', mount: renderReferenceCrudPage(acquisitionChannelsConfig) },
+  { pattern: '/users', mount: usersListPage },
+];
+
+let router = null;
+
+function notifyGlobalError(error) {
+  console.error('[trip-pip]', error);
+  toast.error(error.message || 'Произошла ошибка. Повторите попытку позже.');
+}
+
+onGlobalError(notifyGlobalError);
+
+function showLogin() {
+  if (router) {
+    router.stop();
+    router = null;
+  }
+  renderLoginPage(appRoot, { onSuccess: showShell });
+}
+
+function showShell(session) {
+  setSession(session);
+  const { outlet, refreshNav } = renderShell(appRoot, { onLogout: handleLoggedOut });
+  router = createRouter(routes, outlet, { afterRender: refreshNav });
+  setNavigate(router.navigate);
+  router.start();
+}
+
+function handleLoggedOut() {
+  clearSession();
+  if (router) {
+    router.stop();
+    router = null;
+  }
+  showLogin();
+}
+
+// Срабатывает на любой 401 unauthenticated, включая истёкшую сессию
+// посреди работы. Во время самой формы логина getSession() ещё пуст, так
+// что неверный пароль не запускает этот путь — им занимается loginPage.js.
+onUnauthenticated(() => {
+  if (getSession()) handleLoggedOut();
+});
+
+async function bootstrap() {
+  try {
+    const session = await fetchSession();
+    showShell(session);
+  } catch (err) {
+    if (!(err instanceof ApiError && err.status === 401)) {
+      notifyGlobalError(err);
+    }
+    showLogin();
+  }
+}
+
+bootstrap();

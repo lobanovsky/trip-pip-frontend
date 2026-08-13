@@ -1,0 +1,6 @@
+.idea/
+private/
+.env
+.env.*
+!.env.example
+*.log

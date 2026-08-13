@@ -1,0 +1,23 @@
+// Текущие user/agency + подписка на изменения. Один источник правды для
+// шапки, навигации и auth-гейта в app.js.
+
+let current = null; // { user, agency } | null
+const listeners = new Set();
+
+export function getSession() {
+  return current;
+}
+
+export function setSession(session) {
+  current = session;
+  for (const listener of listeners) listener(current);
+}
+
+export function clearSession() {
+  setSession(null);
+}
+
+export function subscribeSession(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}

@@ -1,0 +1,10 @@
+{
+  "name": "trip-pip-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Trip-Pip web app frontend (vanilla ES modules, no build step)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"js/**/*.test.js\""
+  }
+}
