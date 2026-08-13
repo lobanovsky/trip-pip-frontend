@@ -1,0 +1,166 @@
+name: Frontend CI/CD
+
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE_NAME: trip-pip-frontend
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Test
+        run: npm test
+
+  publish:
+    name: Build and publish image
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.image.outputs.tag }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set image tag
+        id: image
+        run: echo "tag=sha-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            VERSION=${{ github.sha }}
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }}:${{ steps.image.outputs.tag }}
+            ${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy to Ubuntu server
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: publish
+    runs-on: ubuntu-latest
+    concurrency:
+      group: trip-pip-frontend-production
+      cancel-in-progress: false
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Prepare deployment files
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          TAG: ${{ needs.publish.outputs.tag }}
+        run: |
+          printf 'DOCKER_USERNAME=%s\nTAG=%s\n' "$DOCKER_USERNAME" "$TAG" > .env.deploy
+          cp docker-compose.yml docker-compose.yml.deploy
+
+      - name: Copy deployment files
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.DEPLOY_HOST_IP }}
+          username: ${{ secrets.DEPLOY_HOST_USERNAME }}
+          key: ${{ secrets.DEPLOY_HOST_KEY }}
+          source: ".env.deploy,docker-compose.yml.deploy"
+          target: ${{ secrets.DEPLOY_HOST_PROJECT_PATH }}
+
+      - name: Deploy and verify
+        uses: appleboy/ssh-action@v1.2.5
+        with:
+          host: ${{ secrets.DEPLOY_HOST_IP }}
+          username: ${{ secrets.DEPLOY_HOST_USERNAME }}
+          key: ${{ secrets.DEPLOY_HOST_KEY }}
+          script: |
+            set -u
+            cd "${{ secrets.DEPLOY_HOST_PROJECT_PATH }}"
+            echo "${{ secrets.DOCKER_TOKEN }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+
+            had_previous=false
+            if [ -f .env ] && [ -f docker-compose.yml ]; then
+              cp .env .env.rollback
+              cp docker-compose.yml docker-compose.yml.rollback
+              had_previous=true
+            fi
+
+            mv .env.deploy .env
+            mv docker-compose.yml.deploy docker-compose.yml
+
+            deployment_ok=false
+            expected_sha="${{ github.sha }}"
+            health="unknown"
+            built_sha="unknown"
+            if docker compose pull frontend && docker compose up -d frontend; then
+              attempt=1
+              while [ "$attempt" -le 30 ]; do
+                health="$(docker inspect -f '{{.State.Health.Status}}' trip-pip-frontend 2>/dev/null || echo unknown)"
+                built_sha="$(docker compose exec -T frontend cat /usr/share/caddy/build-sha.txt 2>/dev/null || echo unknown)"
+                if [ "$health" = "healthy" ] && [ "$built_sha" = "$expected_sha" ]; then
+                  deployment_ok=true
+                  break
+                fi
+                sleep 2
+                attempt=$((attempt + 1))
+              done
+            fi
+
+            if [ "$deployment_ok" = true ]; then
+              echo "Container healthy and running expected commit ($built_sha)."
+              # Проверка через публичный домен — best-effort, не блокирует деплой:
+              # DNS/сертификат могут ещё не устаканиться сразу после первого запуска.
+              if curl --fail --silent --show-error https://app.trippip.ru/api/ping >/dev/null; then
+                echo "https://app.trippip.ru/api/ping OK"
+              else
+                echo "WARNING: https://app.trippip.ru/api/ping failed (DNS/cert may not be ready) — not blocking"
+              fi
+              rm -f .env.rollback docker-compose.yml.rollback
+              exit 0
+            fi
+
+            echo "Deployment health check failed; restoring previous version"
+            echo "Health status: $health"
+            echo "Built sha: $built_sha (expected $expected_sha)"
+            docker compose ps
+            docker compose logs --tail 20 frontend || true
+            if [ "$had_previous" = true ]; then
+              mv .env.rollback .env
+              mv docker-compose.yml.rollback docker-compose.yml
+              docker compose pull frontend
+              docker compose up -d frontend
+            else
+              docker compose down
+            fi
+            exit 1

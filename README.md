@@ -55,5 +55,24 @@ npm test
 
 ## Продакшн
 
-Деплой фронтенда (реверс-прокси перед бэкендом и фронтендом под одним
-origin) — отдельная задача, ещё не решена в этом репозитории.
+Фронтенд и бэкенд разворачиваются на одном origin — `app.trippip.ru`.
+`Dockerfile` собирает образ на основе `caddy:2.11-alpine`: внутрь копируется
+статика сайта и прод-конфиг `deploy/Caddyfile` (по духу совпадает с
+`dev/Caddyfile`, только домен вместо `:3000` и `reverse_proxy` смотрит на
+`backend:8080` — имя контейнера бэкенда в общей Docker-сети
+`trip-pip-network` — вместо `127.0.0.1:8080`). Caddy сам получает
+TLS-сертификат Let's Encrypt и отдаёт статику + проксирует `/api/*`.
+
+`trippip.ru` и `www.trippip.ru` пока временно редиректят на
+`app.trippip.ru` — отдельный лендинг ещё не сделан.
+
+Деплой — через GitHub Actions (`.github/workflows/build-and-deploy-frontend.yml`):
+push в `master` собирает и публикует образ в Docker Hub, затем разворачивает
+его на том же Ubuntu-сервере, что и бэкенд, с автоматическим рол-бэком при
+неудачном health-check. Требуемые GitHub Secrets: `DOCKER_USERNAME`,
+`DOCKER_TOKEN`, `DEPLOY_HOST_IP`, `DEPLOY_HOST_USERNAME`, `DEPLOY_HOST_KEY`,
+`DEPLOY_HOST_PROJECT_PATH` (свой каталог на сервере, отдельный от бэкенда).
+
+Контейнер бэкенда не публикует порт на хосте — доступен только по имени
+`backend` внутри `trip-pip-network`; наружу (80/443) публикует только этот,
+фронтенд-контейнер.

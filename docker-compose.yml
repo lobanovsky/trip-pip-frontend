@@ -1,0 +1,26 @@
+name: trip-pip-frontend
+
+services:
+  frontend:
+    image: ${DOCKER_USERNAME}/trip-pip-frontend:${TAG}
+    container_name: trip-pip-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - trip-pip-network
+
+networks:
+  trip-pip-network:
+    external: true
+
+volumes:
+  caddy_data:
+    name: trip-pip-caddy-data
+  caddy_config:
+    name: trip-pip-caddy-config
