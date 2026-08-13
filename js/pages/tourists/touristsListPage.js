@@ -69,9 +69,9 @@ export async function touristsListPage(container) {
   expirySelect.addEventListener('change', () => dataTable.setFilters({ expiringInDays: expirySelect.value }));
 
   const toolbar = el('div', { class: 'table-toolbar' }, [
-    el('div', { class: 'field' }, [el('label', { class: 'visually-hidden' }, 'Поиск'), searchInput]),
-    el('div', { class: 'field' }, [el('label', {}, 'Канал'), channelSelect]),
-    el('div', { class: 'field' }, [el('label', {}, 'Загранпаспорт'), expirySelect]),
+    el('div', { class: 'field field--search' }, [el('label', { class: 'visually-hidden' }, 'Поиск'), searchInput]),
+    el('div', { class: 'field field--inline' }, [el('label', {}, 'Канал'), channelSelect]),
+    el('div', { class: 'field field--inline' }, [el('label', {}, 'Загранпаспорт'), expirySelect]),
   ]);
 
   const header = el('div', { class: 'section-header' }, [

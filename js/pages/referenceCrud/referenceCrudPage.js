@@ -126,7 +126,7 @@ export function renderReferenceCrudPage(config) {
           f.options.map((opt) => el('option', { value: opt.value }, opt.label)),
         );
         input.addEventListener('change', () => dataTable.setFilters({ [f.name]: input.value }));
-        return el('div', { class: 'field' }, [el('label', { for: `filter-${f.name}` }, f.label), input]);
+        return el('div', { class: 'field field--inline' }, [el('label', { for: `filter-${f.name}` }, f.label), input]);
       }
 
       const input = el('input', { type: 'search', id: `filter-${f.name}`, placeholder: f.placeholder });
@@ -135,7 +135,7 @@ export function renderReferenceCrudPage(config) {
         clearTimeout(debounce);
         debounce = setTimeout(() => dataTable.setFilters({ [f.name]: input.value }), 300);
       });
-      return el('div', { class: 'field' }, [el('label', { for: `filter-${f.name}`, class: 'visually-hidden' }, f.label || 'Поиск'), input]);
+      return el('div', { class: 'field field--search' }, [el('label', { for: `filter-${f.name}`, class: 'visually-hidden' }, f.label || 'Поиск'), input]);
     }
 
     const header = el('div', { class: 'section-header' }, [

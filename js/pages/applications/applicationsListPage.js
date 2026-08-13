@@ -71,8 +71,8 @@ export async function applicationsListPage(container) {
   departToInput.addEventListener('change', () => dataTable.setFilters({ departTo: departToInput.value }));
 
   const toolbar = el('div', { class: 'table-toolbar' }, [
-    el('div', { class: 'field' }, [el('label', { class: 'visually-hidden' }, 'Поиск'), searchInput]),
-    el('div', { class: 'field' }, [el('label', {}, 'Статус'), statusSelect]),
+    el('div', { class: 'field field--search' }, [el('label', { class: 'visually-hidden' }, 'Поиск'), searchInput]),
+    el('div', { class: 'field field--inline' }, [el('label', {}, 'Статус'), statusSelect]),
     el('div', { class: 'field' }, [el('label', {}, 'Вылет от'), departFromInput]),
     el('div', { class: 'field' }, [el('label', {}, 'Вылет до'), departToInput]),
   ]);
