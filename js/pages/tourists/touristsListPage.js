@@ -1,5 +1,6 @@
 import { el } from '../../lib/dom.js';
 import { createDataTable } from '../../ui/table.js';
+import { createSearchField, createSelectField } from '../../ui/tableToolbar.js';
 import { confirmDialog } from '../../ui/confirmDialog.js';
 import { toast } from '../../ui/toast.js';
 import { ApiError } from '../../api/client.js';
@@ -46,32 +47,26 @@ export async function touristsListPage(container) {
     emptyMessage: 'Туристы не найдены',
   });
 
-  const searchInput = el('input', { type: 'search', placeholder: 'Поиск по имени, телефону, email' });
-  let debounce;
-  searchInput.addEventListener('input', () => {
-    clearTimeout(debounce);
-    debounce = setTimeout(() => dataTable.setFilters({ q: searchInput.value }), 300);
-  });
-
-  const channelSelect = el(
-    'select',
-    {},
-    [el('option', { value: '' }, 'Все каналы'), ...channelOptions.map((opt) => el('option', { value: opt.value }, opt.label))],
-  );
-  channelSelect.addEventListener('change', () => dataTable.setFilters({ channelId: channelSelect.value }));
-
-  const expirySelect = el('select', {}, [
-    el('option', { value: '' }, 'Загранпаспорт: любой срок'),
-    el('option', { value: '30' }, 'Истекает в течение 30 дней'),
-    el('option', { value: '90' }, 'Истекает в течение 90 дней'),
-    el('option', { value: '180' }, 'Истекает в течение 180 дней'),
-  ]);
-  expirySelect.addEventListener('change', () => dataTable.setFilters({ expiringInDays: expirySelect.value }));
-
   const toolbar = el('div', { class: 'table-toolbar' }, [
-    el('div', { class: 'field field--search' }, [el('label', { class: 'visually-hidden' }, 'Поиск'), searchInput]),
-    el('div', { class: 'field field--inline' }, [el('label', {}, 'Канал'), channelSelect]),
-    el('div', { class: 'field field--inline' }, [el('label', {}, 'Загранпаспорт'), expirySelect]),
+    createSearchField({
+      placeholder: 'Поиск по имени, телефону, email',
+      onSearch: (q) => dataTable.setFilters({ q }),
+    }),
+    createSelectField({
+      label: 'Канал',
+      options: [{ value: '', label: 'Все каналы' }, ...channelOptions],
+      onChange: (channelId) => dataTable.setFilters({ channelId }),
+    }),
+    createSelectField({
+      label: 'Загранпаспорт',
+      options: [
+        { value: '', label: 'Загранпаспорт: любой срок' },
+        { value: '30', label: 'Истекает в течение 30 дней' },
+        { value: '90', label: 'Истекает в течение 90 дней' },
+        { value: '180', label: 'Истекает в течение 180 дней' },
+      ],
+      onChange: (expiringInDays) => dataTable.setFilters({ expiringInDays }),
+    }),
   ]);
 
   const header = el('div', { class: 'section-header' }, [

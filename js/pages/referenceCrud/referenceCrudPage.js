@@ -1,5 +1,6 @@
 import { el } from '../../lib/dom.js';
 import { createDataTable } from '../../ui/table.js';
+import { createSearchField, createSelectField } from '../../ui/tableToolbar.js';
 import { createForm } from '../../ui/form.js';
 import { openModal } from '../../ui/modal.js';
 import { confirmDialog } from '../../ui/confirmDialog.js';
@@ -120,22 +121,20 @@ export function renderReferenceCrudPage(config) {
         return el('label', { class: 'field-checkbox-label' }, [input, ` ${f.label}`]);
       }
       if (f.type === 'select') {
-        const input = el(
-          'select',
-          { id: `filter-${f.name}` },
-          f.options.map((opt) => el('option', { value: opt.value }, opt.label)),
-        );
-        input.addEventListener('change', () => dataTable.setFilters({ [f.name]: input.value }));
-        return el('div', { class: 'field field--inline' }, [el('label', { for: `filter-${f.name}` }, f.label), input]);
+        return createSelectField({
+          id: `filter-${f.name}`,
+          label: f.label,
+          options: f.options,
+          onChange: (value) => dataTable.setFilters({ [f.name]: value }),
+        });
       }
 
-      const input = el('input', { type: 'search', id: `filter-${f.name}`, placeholder: f.placeholder });
-      let debounce;
-      input.addEventListener('input', () => {
-        clearTimeout(debounce);
-        debounce = setTimeout(() => dataTable.setFilters({ [f.name]: input.value }), 300);
+      return createSearchField({
+        id: `filter-${f.name}`,
+        label: f.label || 'Поиск',
+        placeholder: f.placeholder,
+        onSearch: (value) => dataTable.setFilters({ [f.name]: value }),
       });
-      return el('div', { class: 'field field--search' }, [el('label', { for: `filter-${f.name}`, class: 'visually-hidden' }, f.label || 'Поиск'), input]);
     }
 
     const header = el('div', { class: 'section-header' }, [

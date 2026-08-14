@@ -1,5 +1,6 @@
 import { el } from '../../lib/dom.js';
 import { createDataTable } from '../../ui/table.js';
+import { createSearchField, createSelectField } from '../../ui/tableToolbar.js';
 import { statusBadge, statusLabel } from '../../ui/statusBadge.js';
 import { confirmDialog } from '../../ui/confirmDialog.js';
 import { toast } from '../../ui/toast.js';
@@ -47,23 +48,6 @@ export async function applicationsListPage(container) {
     emptyMessage: 'Заявки не найдены',
   });
 
-  const searchInput = el('input', { type: 'search', placeholder: 'Поиск по номеру, направлению…' });
-  let debounce;
-  searchInput.addEventListener('input', () => {
-    clearTimeout(debounce);
-    debounce = setTimeout(() => dataTable.setFilters({ q: searchInput.value }), 300);
-  });
-
-  const statusSelect = el(
-    'select',
-    {},
-    [
-      el('option', { value: '' }, 'Все статусы'),
-      ...(references.applicationStatuses || []).map((status) => el('option', { value: status }, statusLabel(status))),
-    ],
-  );
-  statusSelect.addEventListener('change', () => dataTable.setFilters({ status: statusSelect.value }));
-
   const departFromInput = el('input', { type: 'date' });
   departFromInput.addEventListener('change', () => dataTable.setFilters({ departFrom: departFromInput.value }));
 
@@ -71,8 +55,18 @@ export async function applicationsListPage(container) {
   departToInput.addEventListener('change', () => dataTable.setFilters({ departTo: departToInput.value }));
 
   const toolbar = el('div', { class: 'table-toolbar' }, [
-    el('div', { class: 'field field--search' }, [el('label', { class: 'visually-hidden' }, 'Поиск'), searchInput]),
-    el('div', { class: 'field field--inline' }, [el('label', {}, 'Статус'), statusSelect]),
+    createSearchField({
+      placeholder: 'Поиск по номеру, направлению…',
+      onSearch: (q) => dataTable.setFilters({ q }),
+    }),
+    createSelectField({
+      label: 'Статус',
+      options: [
+        { value: '', label: 'Все статусы' },
+        ...(references.applicationStatuses || []).map((status) => ({ value: status, label: statusLabel(status) })),
+      ],
+      onChange: (status) => dataTable.setFilters({ status }),
+    }),
     el('div', { class: 'field' }, [el('label', {}, 'Вылет от'), departFromInput]),
     el('div', { class: 'field' }, [el('label', {}, 'Вылет до'), departToInput]),
   ]);
