@@ -1,6 +1,18 @@
 import { el } from '../lib/dom.js';
 import { validateFieldDef } from '../lib/validate.js';
 import { createSearchSelect } from './searchSelect.js';
+import { applyDigitsMask, applyDivisionCodeMask, applyLatinUpperMask } from '../lib/inputMask.js';
+
+function applyFieldMask(input, mask) {
+  if (mask === 'digits') applyDigitsMask(input);
+  else if (mask === 'division-code') applyDivisionCodeMask(input);
+  else if (mask === 'latin-upper') applyLatinUpperMask(input);
+}
+
+function labelContent(def) {
+  if (!def.required) return def.label;
+  return [def.label, el('span', { class: 'field-required-mark', 'aria-hidden': 'true' }, ' *')];
+}
 
 // Строит форму по описанию полей (см. lib/fields.js). `fields` может быть
 // массивом или функцией от текущих значений — второе нужно, когда набор
@@ -84,13 +96,16 @@ export function createForm({ fields, initialValues = {}, submitLabel = 'Сохр
         disabled: !!def.disabled,
         min: def.min,
         step: def.step,
+        maxlength: def.maxLength,
+        inputmode: def.mask && def.mask !== 'latin-upper' ? 'numeric' : undefined,
       });
       input.value = values[def.name] ?? '';
+      applyFieldMask(input, def.mask);
       input.addEventListener('input', () => setValue(def.name, input.value));
     }
 
     const wrapper = el('div', { class: 'field' }, [
-      def.type === 'checkbox' ? el('label', { class: 'field-checkbox-label' }, [input, ` ${def.label}`]) : [el('label', { for: inputId }, def.label), input],
+      def.type === 'checkbox' ? el('label', { class: 'field-checkbox-label' }, [input, ` ${def.label}`]) : [el('label', { for: inputId }, labelContent(def)), input],
       def.help ? el('div', { class: 'field-help' }, def.help) : null,
       errorEl,
     ]);

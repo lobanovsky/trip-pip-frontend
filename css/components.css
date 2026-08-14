@@ -134,6 +134,10 @@ textarea:focus {
   font-size: var(--font-size-sm);
 }
 
+.field-required-mark {
+  color: var(--color-danger);
+}
+
 .field-help {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
@@ -318,6 +322,11 @@ textarea:focus {
 }
 
 .table-toolbar .field {
+  /* flex-shrink: 0 — без этого Safari сжимает select/date поля заметно
+     сильнее Chrome (по умолчанию min-width: auto у flex-элементов
+     считается по-разному), из-за чего рядом с растущим полем поиска они
+     выглядят непропорционально узкими. */
+  flex-shrink: 0;
   margin-bottom: 0;
   min-width: 180px;
 }
