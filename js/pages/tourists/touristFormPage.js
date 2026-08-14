@@ -6,6 +6,7 @@ import { goTo } from '../../state/nav.js';
 import * as touristsApi from '../../api/tourists.js';
 import * as partnersApi from '../../api/partners.js';
 import {
+  TOURIST_FORM_SECTIONS,
   touristFullName,
   loadChannelOptions,
   touristFieldsFactory,
@@ -60,6 +61,7 @@ async function renderTouristForm(container, { mode, id }) {
 
   const form = createForm({
     fields: touristFieldsFactory(channelOptions),
+    sections: TOURIST_FORM_SECTIONS,
     initialValues,
     watch: ['referrerType'],
     submitLabel: mode === 'edit' ? 'Сохранить' : 'Создать',

@@ -89,6 +89,14 @@ textarea {
   width: 100%;
 }
 
+/* Safari задаёт нативным search и select разную внутреннюю высоту даже при
+   одинаковых padding и font. Фиксированная высота выравнивает все однострочные
+   элементы формы, не затрагивая textarea. */
+input:not([type='checkbox']),
+select {
+  height: 35px;
+}
+
 input:focus,
 select:focus,
 textarea:focus {
@@ -165,6 +173,28 @@ textarea:focus {
   display: flex;
   gap: var(--space-3);
   margin-top: var(--space-3);
+}
+
+.form-fields--sectioned {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.form-section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+}
+
+.form-section h2 {
+  font-size: var(--font-size-lg);
+  margin-bottom: var(--space-3);
+}
+
+.form-section .field:last-child {
+  margin-bottom: 0;
 }
 
 .entity-form .btn-primary {

@@ -17,8 +17,9 @@ function labelContent(def) {
 // Строит форму по описанию полей (см. lib/fields.js). `fields` может быть
 // массивом или функцией от текущих значений — второе нужно, когда набор
 // полей зависит от значения другого поля (например, Payer.kind); в этом
-// случае имя поля-триггера нужно перечислить в `watch`.
-export function createForm({ fields, initialValues = {}, submitLabel = 'Сохранить', cancelLabel = 'Отмена', onSubmit, onCancel, watch = [] }) {
+// случае имя поля-триггера нужно перечислить в `watch`. Необязательные
+// `sections` группируют поля по def.section, не меняя значения формы.
+export function createForm({ fields, sections = [], initialValues = {}, submitLabel = 'Сохранить', cancelLabel = 'Отмена', onSubmit, onCancel, watch = [] }) {
   let values = { ...initialValues };
   let fieldDefs = resolveFields(fields, values);
   let submitting = false;
@@ -26,7 +27,7 @@ export function createForm({ fields, initialValues = {}, submitLabel = 'Сохр
   const generalError = el('div', { class: 'form-error', role: 'alert' });
   generalError.hidden = true;
 
-  const fieldsContainer = el('div', { class: 'form-fields' });
+  const fieldsContainer = el('div', { class: sections.length ? 'form-fields form-fields--sectioned' : 'form-fields' });
 
   const submitButton = el('button', { type: 'submit', class: 'btn btn-primary' }, submitLabel);
   const actions = [submitButton];
@@ -49,7 +50,23 @@ export function createForm({ fields, initialValues = {}, submitLabel = 'Сохр
   }
 
   function renderFields() {
-    fieldsContainer.replaceChildren(...visibleFields().map(renderField));
+    const defs = visibleFields();
+    if (sections.length === 0) {
+      fieldsContainer.replaceChildren(...defs.map(renderField));
+      return;
+    }
+
+    const sectionIds = new Set(sections.map((section) => section.id));
+    const ungroupedFields = defs.filter((def) => !sectionIds.has(def.section)).map(renderField);
+    const sectionElements = sections
+      .map((section) => {
+        const sectionFields = defs.filter((def) => def.section === section.id);
+        if (sectionFields.length === 0) return null;
+        return el('section', { class: 'form-section' }, [el('h2', {}, section.title), ...sectionFields.map(renderField)]);
+      })
+      .filter(Boolean);
+
+    fieldsContainer.replaceChildren(...ungroupedFields, ...sectionElements);
   }
 
   function renderField(def) {
@@ -125,7 +142,7 @@ export function createForm({ fields, initialValues = {}, submitLabel = 'Сохр
   function clearErrors() {
     generalError.hidden = true;
     generalError.textContent = '';
-    for (const wrapper of fieldsContainer.children) {
+    for (const wrapper of fieldsContainer.querySelectorAll('[data-field-name]')) {
       const err = wrapper.querySelector('.field-error');
       if (err) {
         err.hidden = true;
