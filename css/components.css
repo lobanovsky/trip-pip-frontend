@@ -79,6 +79,16 @@ textarea {
   background: var(--color-surface);
 }
 
+/* select не растягивается на всю ширину .field только за счёт
+   align-items: stretch — часть браузеров (Safari) для <select> считает
+   auto-ширину по содержимому опций даже во flex-контейнере, поэтому все
+   выпадающие списки в проекте выглядели у́же соседних текстовых полей. */
+input:not([type='checkbox']),
+select,
+textarea {
+  width: 100%;
+}
+
 input:focus,
 select:focus,
 textarea:focus {
@@ -332,7 +342,11 @@ textarea:focus {
 }
 
 .table-toolbar .field--search {
-  flex: 1 1 260px;
+  /* flex-grow: 0 — раньше поле поиска растягивалось на весь свободный
+     остаток строки (flex-grow: 1) и выглядело в разы шире соседних
+     select-полей. 260px — минимум, при котором не обрезается плейсхолдер
+     "Поиск по имени, телефону, email". */
+  flex: 0 0 260px;
   min-width: 260px;
 }
 
