@@ -1,7 +1,7 @@
 import { client } from './client.js';
 
 // filters: {q, status, touristId, tourOperatorId, channelId, managerUserId,
-//           departFrom, departTo, sort, limit, offset}
+//           departFrom, departTo, paymentStatus, sort, limit, offset}
 export function list(filters = {}) {
   return client.get('/applications', { query: filters });
 }

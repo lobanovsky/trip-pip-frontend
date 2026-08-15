@@ -2,6 +2,7 @@ import { el } from '../../lib/dom.js';
 import { createDataTable } from '../../ui/table.js';
 import { createSearchField, createSelectField } from '../../ui/tableToolbar.js';
 import { statusBadge, statusLabel } from '../../ui/statusBadge.js';
+import { paymentStatusLabel } from '../../lib/finance.js';
 import { confirmDialog } from '../../ui/confirmDialog.js';
 import { toast } from '../../ui/toast.js';
 import { ApiError } from '../../api/client.js';
@@ -66,6 +67,14 @@ export async function applicationsListPage(container) {
         ...(references.applicationStatuses || []).map((status) => ({ value: status, label: statusLabel(status) })),
       ],
       onChange: (status) => dataTable.setFilters({ status }),
+    }),
+    createSelectField({
+      label: 'Оплата',
+      options: [
+        { value: '', label: 'Любой статус оплаты' },
+        ...(references.applicationPaymentStatuses || []).map((status) => ({ value: status, label: paymentStatusLabel(status) })),
+      ],
+      onChange: (paymentStatus) => dataTable.setFilters({ paymentStatus }),
     }),
     el('div', { class: 'field' }, [el('label', {}, 'Вылет от'), departFromInput]),
     el('div', { class: 'field' }, [el('label', {}, 'Вылет до'), departToInput]),

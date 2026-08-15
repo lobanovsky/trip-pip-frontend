@@ -91,7 +91,7 @@ export function createForm({ fields, sections = [], initialValues = {}, submitLa
       input = el('input', { type: 'checkbox', id: inputId, name: def.name, checked: !!values[def.name] });
       input.addEventListener('change', () => setValue(def.name, input.checked));
     } else if (def.type === 'textarea') {
-      input = el('textarea', { id: inputId, name: def.name, required: !!def.required, rows: def.rows || 3 });
+      input = el('textarea', { id: inputId, name: def.name, required: !!def.required, rows: def.rows || 3, maxlength: def.maxLength });
       input.value = values[def.name] ?? '';
       input.addEventListener('input', () => setValue(def.name, input.value));
     } else if (def.type === 'search-select') {
@@ -100,7 +100,12 @@ export function createForm({ fields, sections = [], initialValues = {}, submitLa
         search: def.search,
         initialLabel,
         placeholder: def.placeholder,
-        onSelect: (item) => setValue(def.name, item ? item.id : null),
+        onSelect: (item) => {
+          if (def.initialLabelKey) {
+            values = { ...values, [def.initialLabelKey]: item ? item.label : '' };
+          }
+          setValue(def.name, item ? item.id : null);
+        },
       });
       input = searchSelect.element;
     } else {

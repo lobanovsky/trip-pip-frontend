@@ -15,6 +15,7 @@ import { confirmDialog } from '../../ui/confirmDialog.js';
 import { toast } from '../../ui/toast.js';
 import { ApiError } from '../../api/client.js';
 import { goTo } from '../../state/nav.js';
+import { renderApplicationFinancePanel } from './applicationFinancePanel.js';
 
 function renderFieldList(items) {
   return el(
@@ -212,6 +213,14 @@ export async function applicationDetailPage(container, params) {
 
   const touristsSection = el('section', {}, [el('h2', {}, 'Туристы'), touristsList, addTouristSearch.element]);
 
+  const financeSection = renderApplicationFinancePanel({
+    application: currentApplication,
+    payer,
+    tourOperator,
+    references,
+    onChanged: rerender,
+  });
+
   const deadlinesSection = renderDeadlinesPanel(id, references.deadlineKinds || []);
 
   const historySection = el('section', {}, [
@@ -225,5 +234,5 @@ export async function applicationDetailPage(container, params) {
         ),
   ]);
 
-  container.replaceChildren(el('div', { class: 'page detail-page' }, [header, mainSection, touristsSection, deadlinesSection, historySection]));
+  container.replaceChildren(el('div', { class: 'page detail-page' }, [header, mainSection, financeSection, touristsSection, deadlinesSection, historySection]));
 }

@@ -6,6 +6,7 @@ const NAV_ITEMS = [
   { href: '/', label: 'Напоминания' },
   { href: '/tourists', label: 'Туристы' },
   { href: '/applications', label: 'Заявки' },
+  { href: '/finance', label: 'Финансы' },
   { href: '/partners', label: 'Партнёры' },
   { href: '/tour-operators', label: 'Туроператоры' },
   { href: '/payers', label: 'Плательщики' },
