@@ -17,6 +17,7 @@ import { usersListPage } from './pages/users/usersListPage.js';
 import { remindersPage } from './pages/dashboard/remindersPage.js';
 import { transactionsPage } from './pages/finance/transactionsPage.js';
 import { revenuePage } from './pages/finance/revenuePage.js';
+import { analyticsPage } from './pages/analytics/analyticsPage.js';
 import { setNavigate } from './state/nav.js';
 
 const appRoot = document.getElementById('app');
@@ -35,6 +36,7 @@ const routes = [
   { pattern: '/applications/:id', mount: applicationDetailPage },
   { pattern: '/finance/revenue', mount: revenuePage },
   { pattern: '/finance', mount: transactionsPage },
+  { pattern: '/analytics', mount: analyticsPage },
   { pattern: '/partners', mount: renderReferenceCrudPage(partnersConfig) },
   { pattern: '/tour-operators', mount: renderReferenceCrudPage(tourOperatorsConfig) },
   { pattern: '/payers', mount: renderReferenceCrudPage(payersConfig) },

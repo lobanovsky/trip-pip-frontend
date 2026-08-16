@@ -1,6 +1,7 @@
 import { el } from '../../lib/dom.js';
 import { formatMoney } from '../../lib/format.js';
-import { formatRevenuePeriod, localISODate, sumMoney } from '../../lib/finance.js';
+import { formatRevenuePeriod, sumMoney } from '../../lib/finance.js';
+import { defaultReportRange, validateReportRange } from '../../lib/reportRange.js';
 import * as financeApi from '../../api/finance.js';
 import { ApiError } from '../../api/client.js';
 import { renderFinanceHeader } from './financeLayout.js';
@@ -13,20 +14,6 @@ const COLUMNS = [
   ['commission', 'Комиссия'],
   ['agencyIncome', 'Доход агентства'],
 ];
-
-function defaultRange() {
-  const today = new Date();
-  return { from: `${today.getFullYear()}-01-01`, to: localISODate(today) };
-}
-
-export function validateRevenueRange(from, to) {
-  if (!from || !to) return 'Укажите начало и конец периода';
-  const fromDate = new Date(`${from}T00:00:00`);
-  const toDate = new Date(`${to}T00:00:00`);
-  if (toDate < fromDate) return 'Дата окончания не может быть раньше даты начала';
-  if ((toDate - fromDate) / 86400000 > 5 * 366) return 'Диапазон не может быть больше пяти лет';
-  return null;
-}
 
 function renderReport(items, unit) {
   if (items.length === 0) return el('p', { class: 'table-status' }, 'За выбранный период данных нет');
@@ -47,7 +34,7 @@ function renderReport(items, unit) {
 }
 
 export function revenuePage(container) {
-  const range = defaultRange();
+  const range = defaultReportRange();
   const unitSelect = el('select', {}, [
     el('option', { value: 'month' }, 'По месяцам'),
     el('option', { value: 'quarter' }, 'По кварталам'),
@@ -70,7 +57,7 @@ export function revenuePage(container) {
 
   async function handleSubmit(event) {
     event?.preventDefault();
-    const message = validateRevenueRange(fromInput.value, toInput.value);
+    const message = validateReportRange(fromInput.value, toInput.value);
     if (message) {
       error.hidden = false;
       error.textContent = message;
