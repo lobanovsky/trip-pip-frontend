@@ -5,6 +5,12 @@ import * as tourOperatorsApi from '../../api/tourOperators.js';
 import * as touristsApi from '../../api/tourists.js';
 import { touristFullName } from '../tourists/touristFields.js';
 
+export const APPLICATION_FORM_SECTIONS = [
+  { id: 'participants', title: 'Участники и ответственные' },
+  { id: 'trip', title: 'Поездка' },
+  { id: 'details', title: 'Стоимость и дополнительно' },
+];
+
 export async function loadManagerOptions() {
   const { items } = await usersApi.list({ limit: 100 });
   return items.map((u) => ({ value: u.id, label: u.fullName }));
@@ -21,16 +27,18 @@ export function applicationFieldsFactory({ channelOptions, managerOptions }) {
     {
       type: 'search-select',
       name: 'customerTouristId',
+      section: 'participants',
       label: 'Заказчик (турист)',
       required: true,
       placeholder: 'Начните вводить имя туриста…',
       initialLabelKey: 'customerTouristLabel',
       search: (q) => touristsApi.list({ q, limit: 10 }).then((r) => r.items.map((t) => ({ id: t.id, label: touristFullName(t) }))),
     },
-    selectField('managerUserId', 'Менеджер', [{ value: '', label: 'Не назначен' }, ...managerOptions]),
+    selectField('managerUserId', 'Менеджер', [{ value: '', label: 'Не назначен' }, ...managerOptions], { section: 'participants' }),
     {
       type: 'search-select',
       name: 'payerId',
+      section: 'participants',
       label: 'Плательщик',
       placeholder: 'Начните вводить имя/компанию…',
       initialLabelKey: 'payerLabel',
@@ -39,23 +47,24 @@ export function applicationFieldsFactory({ channelOptions, managerOptions }) {
     {
       type: 'search-select',
       name: 'tourOperatorId',
+      section: 'trip',
       label: 'Туроператор',
       placeholder: 'Начните вводить название…',
       initialLabelKey: 'tourOperatorLabel',
       search: (q) => tourOperatorsApi.list({ q, limit: 10 }).then((r) => r.items.map((o) => ({ id: o.id, label: o.name }))),
     },
-    selectField('acquisitionChannelId', 'Канал привлечения', [{ value: '', label: 'Не указан' }, ...channelOptions]),
-    textField('country', 'Страна'),
-    textField('city', 'Город'),
-    textField('resort', 'Курорт'),
-    textField('hotel', 'Отель'),
-    dateField('departDate', 'Дата вылета'),
-    dateField('returnDate', 'Дата возвращения'),
-    numberField('adults', 'Взрослых', { min: 0, step: 1 }),
-    numberField('children', 'Детей', { min: 0, step: 1 }),
-    textField('priceTotal', 'Стоимость', { help: 'число, например 125000.00' }),
-    textField('currency', 'Валюта', { required: true, help: '3 заглавные латинские буквы' }),
-    textareaField('note', 'Заметка'),
+    textField('country', 'Страна', { section: 'trip' }),
+    textField('city', 'Город', { section: 'trip' }),
+    textField('resort', 'Курорт', { section: 'trip' }),
+    textField('hotel', 'Отель', { section: 'trip' }),
+    dateField('departDate', 'Дата вылета', { section: 'trip' }),
+    dateField('returnDate', 'Дата возвращения', { section: 'trip' }),
+    numberField('adults', 'Взрослых', { section: 'trip', min: 0, step: 1 }),
+    numberField('children', 'Детей', { section: 'trip', min: 0, step: 1 }),
+    textField('priceTotal', 'Стоимость', { section: 'details', help: 'число, например 125000.00' }),
+    textField('currency', 'Валюта', { section: 'details', required: true, help: '3 заглавные латинские буквы' }),
+    selectField('acquisitionChannelId', 'Канал привлечения', [{ value: '', label: 'Не указан' }, ...channelOptions], { section: 'details' }),
+    textareaField('note', 'Заметка', { section: 'details' }),
   ];
 }
 

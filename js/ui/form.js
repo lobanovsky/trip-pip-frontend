@@ -18,8 +18,9 @@ function labelContent(def) {
 // массивом или функцией от текущих значений — второе нужно, когда набор
 // полей зависит от значения другого поля (например, Payer.kind); в этом
 // случае имя поля-триггера нужно перечислить в `watch`. Необязательные
-// `sections` группируют поля по def.section, не меняя значения формы.
-export function createForm({ fields, sections = [], initialValues = {}, submitLabel = 'Сохранить', cancelLabel = 'Отмена', onSubmit, onCancel, watch = [] }) {
+// `sections` группируют поля по def.section, не меняя значения формы, а
+// `sectionContent` добавляет в секцию специальный UI вне field-def.
+export function createForm({ fields, sections = [], sectionContent = {}, initialValues = {}, submitLabel = 'Сохранить', cancelLabel = 'Отмена', onSubmit, onCancel, watch = [] }) {
   let values = { ...initialValues };
   let fieldDefs = resolveFields(fields, values);
   let submitting = false;
@@ -62,7 +63,11 @@ export function createForm({ fields, sections = [], initialValues = {}, submitLa
       .map((section) => {
         const sectionFields = defs.filter((def) => def.section === section.id);
         if (sectionFields.length === 0) return null;
-        return el('section', { class: 'form-section' }, [el('h2', {}, section.title), ...sectionFields.map(renderField)]);
+        return el('section', { class: 'form-section' }, [
+          el('h2', {}, section.title),
+          ...sectionFields.map(renderField),
+          sectionContent[section.id],
+        ]);
       })
       .filter(Boolean);
 

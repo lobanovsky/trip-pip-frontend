@@ -8,7 +8,13 @@ import { goTo } from '../../state/nav.js';
 import * as applicationsApi from '../../api/applications.js';
 import * as touristsApi from '../../api/tourists.js';
 import { touristFullName, loadChannelOptions } from '../tourists/touristFields.js';
-import { applicationFieldsFactory, loadManagerOptions, emptyApplicationFormValues, applicationToFormValues } from './applicationFields.js';
+import {
+  APPLICATION_FORM_SECTIONS,
+  applicationFieldsFactory,
+  loadManagerOptions,
+  emptyApplicationFormValues,
+  applicationToFormValues,
+} from './applicationFields.js';
 
 // Виртуальные UI-поля (подписи для search-select), которых нет в
 // ApplicationInput — сервер отклонит их как неизвестные, decodeJSON строгий.
@@ -39,8 +45,56 @@ async function renderApplicationForm(container, { mode, id }) {
   const fields = applicationFieldsFactory({ channelOptions, managerOptions });
   const cancelHref = mode === 'edit' ? `/applications/${id}` : '/applications';
 
+  let companionsSection = null;
+  if (mode === 'create') {
+    const companionsList = el('ul', { class: 'link-list' });
+
+    function renderCompanions() {
+      companionsList.replaceChildren(
+        ...companions.map((companion, index) =>
+          el('li', {}, [
+            `${companion.label} `,
+            el(
+              'button',
+              {
+                type: 'button',
+                class: 'btn btn-ghost',
+                onclick: () => {
+                  companions.splice(index, 1);
+                  renderCompanions();
+                },
+              },
+              'Убрать',
+            ),
+          ]),
+        ),
+      );
+    }
+
+    const addSearch = createSearchSelect({
+      placeholder: 'Добавить туриста-спутника…',
+      search: (q) => touristsApi.list({ q, limit: 10 }).then((r) => r.items.map((tourist) => ({ id: tourist.id, label: touristFullName(tourist) }))),
+      onSelect: (item) => {
+        if (!item) return;
+        if (!companions.some((companion) => companion.id === item.id)) {
+          companions.push(item);
+          renderCompanions();
+        }
+        addSearch.clear();
+      },
+    });
+
+    companionsSection = el('div', { class: 'field application-companions' }, [
+      el('label', {}, 'Спутники (кроме заказчика)'),
+      addSearch.element,
+      companionsList,
+    ]);
+  }
+
   const form = createForm({
     fields,
+    sections: APPLICATION_FORM_SECTIONS,
+    sectionContent: companionsSection ? { participants: companionsSection } : {},
     initialValues,
     submitLabel: mode === 'edit' ? 'Сохранить' : 'Создать',
     onCancel: () => goTo(cancelHref),
@@ -63,54 +117,6 @@ async function renderApplicationForm(container, { mode, id }) {
       }
     },
   });
-
-  if (mode === 'create') {
-    const companionsList = el('ul', { class: 'link-list' });
-
-    function renderCompanions() {
-      companionsList.replaceChildren(
-        ...companions.map((c, index) =>
-          el('li', {}, [
-            `${c.label} `,
-            el(
-              'button',
-              {
-                type: 'button',
-                class: 'btn btn-ghost',
-                onclick: () => {
-                  companions.splice(index, 1);
-                  renderCompanions();
-                },
-              },
-              'Убрать',
-            ),
-          ]),
-        ),
-      );
-    }
-    renderCompanions();
-
-    const addSearch = createSearchSelect({
-      placeholder: 'Добавить туриста-спутника…',
-      search: (q) => touristsApi.list({ q, limit: 10 }).then((r) => r.items.map((t) => ({ id: t.id, label: touristFullName(t) }))),
-      onSelect: (item) => {
-        if (!item) return;
-        if (!companions.some((c) => c.id === item.id)) {
-          companions.push(item);
-          renderCompanions();
-        }
-        addSearch.clear();
-      },
-    });
-
-    const companionsSection = el('div', { class: 'field' }, [
-      el('label', {}, 'Спутники (кроме заказчика)'),
-      addSearch.element,
-      companionsList,
-    ]);
-
-    form.element.insertBefore(companionsSection, form.element.lastElementChild);
-  }
 
   const header = el('h1', {}, mode === 'edit' ? `Заявка № ${application.number}` : 'Новая заявка');
   container.replaceChildren(el('div', { class: 'page' }, [header, form.element]));
