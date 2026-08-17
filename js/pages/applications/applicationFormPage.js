@@ -31,15 +31,16 @@ export function editApplicationPage(container, params) {
 async function renderApplicationForm(container, { mode, id }) {
   const [channelOptions, managerOptions] = await Promise.all([loadChannelOptions().catch(() => []), loadManagerOptions().catch(() => [])]);
 
-  let application = null;
   let initialValues = emptyApplicationFormValues;
   let version;
+  let pageTitle = 'Новая заявка';
   const companions = []; // {id, label} — только для create; сервер сам добавляет заказчика
 
   if (mode === 'edit') {
-    application = await applicationsApi.get(id);
+    const application = await applicationsApi.get(id);
     version = application.version;
     initialValues = await applicationToFormValues(application);
+    pageTitle = `Заявка № ${application.number}`;
   }
 
   const fields = applicationFieldsFactory({ channelOptions, managerOptions });
@@ -118,6 +119,6 @@ async function renderApplicationForm(container, { mode, id }) {
     },
   });
 
-  const header = el('h1', {}, mode === 'edit' ? `Заявка № ${application.number}` : 'Новая заявка');
+  const header = el('h1', {}, pageTitle);
   container.replaceChildren(el('div', { class: 'page' }, [header, form.element]));
 }
