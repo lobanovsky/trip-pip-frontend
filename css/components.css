@@ -147,6 +147,15 @@ textarea:focus {
   font-size: var(--font-size-sm);
 }
 
+.form-success {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
 .field-error {
   color: var(--color-danger);
   font-size: var(--font-size-sm);
@@ -199,6 +208,10 @@ textarea:focus {
 
 .entity-form .btn-primary {
   width: auto;
+}
+
+.entity-form.auth-form .btn-primary {
+  width: 100%;
 }
 
 .section-header .btn-primary {

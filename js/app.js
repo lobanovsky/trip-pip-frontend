@@ -3,6 +3,9 @@ import { getSession, setSession, clearSession } from './state/session.js';
 import { onUnauthenticated, onGlobalError, ApiError } from './api/client.js';
 import { createRouter } from './router.js';
 import { renderLoginPage } from './pages/login/loginPage.js';
+import { renderRegisterPage } from './pages/login/registerPage.js';
+import { renderVerifyEmailPage } from './pages/login/verifyEmailPage.js';
+import { authenticatedLandingPath, isPublicAuthPath } from './pages/login/authLogic.js';
 import { renderShell } from './pages/shell/shellLayout.js';
 import { toast } from './ui/toast.js';
 import { renderReferenceCrudPage } from './pages/referenceCrud/referenceCrudPage.js';
@@ -53,15 +56,40 @@ function notifyGlobalError(error) {
 
 onGlobalError(notifyGlobalError);
 
-function showLogin() {
+function stopRouter() {
   if (router) {
     router.stop();
     router = null;
   }
-  renderLoginPage(appRoot, { onSuccess: showShell });
+}
+
+function completeAuthentication(session) {
+  const landingPath = authenticatedLandingPath(window.location.pathname);
+  if (landingPath !== window.location.pathname) {
+    window.history.replaceState(null, '', landingPath);
+  }
+  showShell(session);
+}
+
+function showAuth() {
+  stopRouter();
+  const authRoutes = [
+    { pattern: '/login', mount: (container) => renderLoginPage(container, { onSuccess: completeAuthentication }) },
+    { pattern: '/register', mount: renderRegisterPage },
+    {
+      pattern: '/verify-email',
+      mount: (container, params, query) => renderVerifyEmailPage(container, params, query, { onSuccess: completeAuthentication }),
+    },
+  ];
+
+  router = createRouter(authRoutes, appRoot);
+  router.notFound((container) => renderLoginPage(container, { onSuccess: completeAuthentication }));
+  setNavigate(router.navigate);
+  router.start();
 }
 
 function showShell(session) {
+  stopRouter();
   setSession(session);
   const { outlet, refreshNav } = renderShell(appRoot, { onLogout: handleLoggedOut });
   router = createRouter(routes, outlet, { afterRender: refreshNav });
@@ -71,11 +99,7 @@ function showShell(session) {
 
 function handleLoggedOut() {
   clearSession();
-  if (router) {
-    router.stop();
-    router = null;
-  }
-  showLogin();
+  showAuth();
 }
 
 // Срабатывает на любой 401 unauthenticated, включая истёкшую сессию
@@ -86,6 +110,11 @@ onUnauthenticated(() => {
 });
 
 async function bootstrap() {
+  if (isPublicAuthPath(window.location.pathname)) {
+    showAuth();
+    return;
+  }
+
   try {
     const session = await fetchSession();
     showShell(session);
@@ -93,7 +122,7 @@ async function bootstrap() {
     if (!(err instanceof ApiError && err.status === 401)) {
       notifyGlobalError(err);
     }
-    showLogin();
+    showAuth();
   }
 }
 

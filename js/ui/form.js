@@ -124,6 +124,8 @@ export function createForm({ fields, sections = [], sectionContent = {}, initial
         min: def.min,
         step: def.step,
         maxlength: def.maxLength,
+        minlength: def.minLength,
+        autocomplete: def.autocomplete,
         inputmode: def.mask && def.mask !== 'latin-upper' ? 'numeric' : undefined,
       });
       input.value = values[def.name] ?? '';
