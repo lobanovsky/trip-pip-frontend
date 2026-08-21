@@ -149,6 +149,7 @@ export async function applicationDetailPage(container, params) {
       ['Менеджер', managerName],
       ['Плательщик', payerName],
       ['Туроператор', tourOperator?.name],
+      ['Номер заявки туроператора', currentApplication.tourOperatorReference],
       ['Канал привлечения', channelName],
       ['Направление', [currentApplication.country, currentApplication.city, currentApplication.resort, currentApplication.hotel].filter(Boolean).join(', ')],
       ['Даты', `${formatDate(currentApplication.departDate) || '—'} – ${formatDate(currentApplication.returnDate) || '—'}`],
