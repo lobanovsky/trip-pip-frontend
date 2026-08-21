@@ -750,12 +750,137 @@ textarea:focus {
   color: var(--status-cancelled-text);
 }
 
-/* Applications: status actions, deadlines */
+/* Applications: status control, deadlines */
 
-.status-actions {
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
+.application-status-hint {
+  color: var(--color-text-muted);
+}
+
+.application-status-steps {
+  display: flex;
+  list-style: none;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+}
+
+.application-status-step-item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.application-status-step-item::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: 11px;
+  right: 50%;
+  width: 100%;
+  height: 3px;
+  background: var(--color-border);
+}
+
+.application-status-step-item:first-child::before {
+  display: none;
+}
+
+.application-status-step-item.is-complete::before {
+  background: var(--color-success);
+}
+
+.application-status-step {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 0 var(--space-1);
+  border: 0;
+  color: var(--color-text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.application-status-dot {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 0 auto var(--space-2);
+  border: 3px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+.application-status-step-item.is-complete .application-status-dot {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  box-shadow: inset 0 0 0 4px var(--color-surface);
+}
+
+.application-status-step.is-current {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.application-status-step.is-current .application-status-dot {
+  box-shadow: 0 0 0 4px var(--color-success-bg), inset 0 0 0 4px var(--color-surface);
+}
+
+.application-status-step:not(:disabled):hover .application-status-dot,
+.application-status-step:not(:disabled):focus-visible .application-status-dot {
+  border-color: var(--color-success);
+}
+
+.application-status-step:focus-visible,
+.application-status-cancel:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+.application-status-step:disabled,
+.application-status-cancel:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.application-status-label {
+  display: block;
+  font-size: var(--font-size-sm);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.application-status-cancel-wrap {
+  margin-top: var(--space-5);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
+}
+
+.application-status-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 0;
+  color: var(--color-danger);
+  background: transparent;
+  cursor: pointer;
+}
+
+.application-status-cancel-dot {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-danger);
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+.application-status-cancel.is-current {
+  font-weight: 600;
+}
+
+.application-status-cancel.is-current .application-status-cancel-dot {
+  background: var(--color-danger);
+  box-shadow: inset 0 0 0 3px var(--color-surface);
 }
 
 .deadlines-list {
@@ -1032,8 +1157,40 @@ textarea:focus {
     margin-bottom: 0;
   }
 
-  .status-actions .row-actions {
-    margin-top: var(--space-2);
+  .application-status-steps {
+    flex-direction: column;
+    gap: 0;
+    margin-top: var(--space-4);
+  }
+
+  .application-status-step-item {
+    min-height: 52px;
+  }
+
+  .application-status-step-item::before {
+    top: -40px;
+    left: 11px;
+    width: 3px;
+    height: 52px;
+  }
+
+  .application-status-step {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding: 0;
+    text-align: left;
+  }
+
+  .application-status-dot {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+
+  .application-status-label {
+    padding-top: 3px;
+    font-size: var(--font-size-base);
   }
 
   .deadline-item,

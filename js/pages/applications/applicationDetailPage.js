@@ -16,6 +16,7 @@ import { toast } from '../../ui/toast.js';
 import { ApiError } from '../../api/client.js';
 import { goTo } from '../../state/nav.js';
 import { renderApplicationFinancePanel } from './applicationFinancePanel.js';
+import { createApplicationStatusControl } from './applicationStatusControl.js';
 
 function renderFieldList(items) {
   return el(
@@ -47,6 +48,7 @@ export async function applicationDetailPage(container, params) {
   const historyResult = await applicationsApi.history(id, { limit: 20 }).catch(() => ({ items: [] }));
 
   let currentApplication = application;
+  let statusControl;
 
   function rerender() {
     return applicationDetailPage(container, params);
@@ -75,11 +77,13 @@ export async function applicationDetailPage(container, params) {
       openCancelModal();
       return;
     }
+    statusControl.setBusy(true);
     try {
       await applicationsApi.changeStatus(id, status, null);
       toast.success(`Статус изменён: ${statusLabel(status)}`);
-      rerender();
+      await rerender();
     } catch (err) {
+      statusControl.setBusy(false);
       toast.error((err instanceof ApiError && err.message) || 'Не удалось изменить статус');
     }
   }
@@ -100,12 +104,14 @@ export async function applicationDetailPage(container, params) {
             errorEl.textContent = 'Укажите причину отмены';
             return;
           }
+          confirmButton.disabled = true;
           try {
             await applicationsApi.changeStatus(id, 'cancelled', reasonInput.value.trim());
             toast.success('Заявка отменена');
             modal.close();
-            rerender();
+            await rerender();
           } catch (err) {
+            confirmButton.disabled = false;
             errorEl.hidden = false;
             errorEl.textContent = (err instanceof ApiError && err.message) || 'Не удалось отменить заявку';
           }
@@ -123,14 +129,11 @@ export async function applicationDetailPage(container, params) {
     const modal = openModal({ title: 'Отмена заявки', content });
   }
 
-  const transitions = references.statusTransitions?.[currentApplication.status] || [];
-  const statusActions = el(
-    'span',
-    { class: 'row-actions' },
-    transitions.map((status) =>
-      el('button', { type: 'button', class: 'btn btn-ghost', onclick: () => changeStatus(status) }, `→ ${statusLabel(status)}`),
-    ),
-  );
+  statusControl = createApplicationStatusControl({
+    statuses: references.applicationStatuses || [],
+    currentStatus: currentApplication.status,
+    onChange: changeStatus,
+  });
 
   const header = el('div', { class: 'section-header' }, [
     el('h1', {}, [`Заявка № ${currentApplication.number} `, statusBadge(currentApplication.status)]),
@@ -154,7 +157,6 @@ export async function applicationDetailPage(container, params) {
       ['Заметка', currentApplication.note],
       ...(currentApplication.status === 'cancelled' ? [['Причина отмены', currentApplication.cancelReason]] : []),
     ]),
-    transitions.length > 0 ? el('div', { class: 'status-actions' }, [el('span', {}, 'Сменить статус: '), statusActions]) : null,
   ]);
 
   // Туристы -------------------------------------------------------------
@@ -234,5 +236,7 @@ export async function applicationDetailPage(container, params) {
         ),
   ]);
 
-  container.replaceChildren(el('div', { class: 'page detail-page' }, [header, mainSection, financeSection, touristsSection, deadlinesSection, historySection]));
+  container.replaceChildren(
+    el('div', { class: 'page detail-page' }, [header, statusControl.element, mainSection, financeSection, touristsSection, deadlinesSection, historySection]),
+  );
 }
