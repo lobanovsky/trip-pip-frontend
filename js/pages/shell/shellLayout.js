@@ -1,18 +1,19 @@
 import { el } from '../../lib/dom.js';
 import { logout as apiLogout } from '../../api/auth.js';
 import { getSession, subscribeSession } from '../../state/session.js';
+import { createIcon } from '../../ui/icon.js';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Напоминания' },
-  { href: '/tourists', label: 'Туристы' },
-  { href: '/applications', label: 'Заявки' },
-  { href: '/finance', label: 'Финансы' },
-  { href: '/analytics', label: 'Аналитика' },
-  { href: '/partners', label: 'Партнёры' },
-  { href: '/tour-operators', label: 'Туроператоры' },
-  { href: '/payers', label: 'Плательщики' },
-  { href: '/acquisition-channels', label: 'Каналы привлечения' },
-  { href: '/users', label: 'Пользователи' },
+  { href: '/', label: 'Напоминания', icon: 'bell' },
+  { href: '/tourists', label: 'Туристы', icon: 'tourist' },
+  { href: '/applications', label: 'Заявки', icon: 'application' },
+  { href: '/finance', label: 'Финансы', icon: 'wallet' },
+  { href: '/analytics', label: 'Аналитика', icon: 'analytics' },
+  { href: '/partners', label: 'Партнёры', icon: 'partners' },
+  { href: '/tour-operators', label: 'Туроператоры', icon: 'plane' },
+  { href: '/payers', label: 'Плательщики', icon: 'card' },
+  { href: '/acquisition-channels', label: 'Каналы привлечения', icon: 'channel' },
+  { href: '/users', label: 'Пользователи', icon: 'users' },
 ];
 
 // Рендерит постоянный каркас (шапка + нав) и возвращает <main>, в который
@@ -22,7 +23,9 @@ export function renderShell(container, { onLogout } = {}) {
   const nav = el(
     'nav',
     { class: 'shell-nav', id: navId, 'aria-label': 'Основная навигация' },
-    NAV_ITEMS.map((item) => el('a', { href: item.href, class: 'shell-nav-link' }, item.label)),
+    NAV_ITEMS.map((item) =>
+      el('a', { href: item.href, class: 'shell-nav-link' }, [createIcon(item.icon), el('span', {}, item.label)]),
+    ),
   );
 
   const navBackdrop = el('div', {
