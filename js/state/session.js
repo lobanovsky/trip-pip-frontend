@@ -26,6 +26,15 @@ export function updateCurrentUser(updatedUser) {
   return true;
 }
 
+export function updateCurrentAgency(updatedAgency) {
+  if (!current || current.agency?.id !== updatedAgency?.id) return false;
+  setSession({
+    ...current,
+    agency: { ...current.agency, ...updatedAgency },
+  });
+  return true;
+}
+
 export function subscribeSession(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);

@@ -85,6 +85,22 @@
   font-size: var(--font-size-lg);
 }
 
+.shell-context {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.shell-agency {
+  max-width: 320px;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .shell-menu-button {
   display: none;
   align-items: center;
@@ -184,6 +200,22 @@
   .shell-menu-button {
     display: inline-flex;
     flex: 0 0 auto;
+  }
+
+  .shell-context {
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .shell-agency {
+    max-width: 100%;
+  }
+
+  .shell-header-spacer {
+    display: none;
   }
 
   .shell-user {

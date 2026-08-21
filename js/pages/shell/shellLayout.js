@@ -46,8 +46,13 @@ export function renderShell(container, { onLogout } = {}) {
 
   const session = getSession();
   const userLabel = el('span', { class: 'shell-user' }, session?.user?.fullName || session?.user?.email || '');
+  const agencyName = session?.agency?.name || '';
+  const agencyLabel = el('span', { class: 'shell-agency', title: agencyName }, agencyName);
   const unsubscribeSession = subscribeSession((nextSession) => {
     userLabel.textContent = nextSession?.user?.fullName || nextSession?.user?.email || '';
+    const nextAgencyName = nextSession?.agency?.name || '';
+    agencyLabel.textContent = nextAgencyName;
+    agencyLabel.title = nextAgencyName;
   });
 
   const logoutButton = el(
@@ -71,7 +76,7 @@ export function renderShell(container, { onLogout } = {}) {
 
   const header = el('header', { class: 'shell-header' }, [
     menuButton,
-    el('div', { class: 'shell-brand' }, 'Trip-Pip'),
+    el('div', { class: 'shell-context' }, [el('div', { class: 'shell-brand' }, 'Trip-Pip'), agencyLabel]),
     el('div', { class: 'shell-header-spacer' }),
     userLabel,
     logoutButton,

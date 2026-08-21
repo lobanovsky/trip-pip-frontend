@@ -1,5 +1,6 @@
 import { getSession as fetchSession } from './api/auth.js';
-import { getSession, setSession, clearSession } from './state/session.js';
+import { get as fetchAgency } from './api/agency.js';
+import { getSession, setSession, clearSession, updateCurrentAgency } from './state/session.js';
 import { onUnauthenticated, onGlobalError, ApiError } from './api/client.js';
 import { createRouter } from './router.js';
 import { renderLoginPage } from './pages/login/loginPage.js';
@@ -106,6 +107,13 @@ function showShell(session) {
   router = createRouter(routes, outlet, { afterRender: refreshNav });
   setNavigate(router.navigate);
   router.start();
+
+  // Название уже есть в сессии, поэтому оболочка открывается сразу. Полная
+  // запись агентства догружается в фоне и обновляет тот же session-state.
+  fetchAgency().then(updateCurrentAgency).catch(() => {
+    // Сетевые/серверные ошибки показывает общий обработчик API. При ошибке
+    // продолжаем использовать название из session-response.
+  });
 }
 
 function handleLoggedOut() {
