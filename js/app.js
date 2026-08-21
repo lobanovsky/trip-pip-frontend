@@ -48,6 +48,7 @@ const routes = [
 ];
 
 let router = null;
+let shellCleanup = null;
 
 function notifyGlobalError(error) {
   console.error('[trip-pip]', error);
@@ -63,6 +64,13 @@ function stopRouter() {
   }
 }
 
+function stopShell() {
+  if (shellCleanup) {
+    shellCleanup();
+    shellCleanup = null;
+  }
+}
+
 function completeAuthentication(session) {
   const landingPath = authenticatedLandingPath(window.location.pathname);
   if (landingPath !== window.location.pathname) {
@@ -73,6 +81,7 @@ function completeAuthentication(session) {
 
 function showAuth() {
   stopRouter();
+  stopShell();
   const authRoutes = [
     { pattern: '/login', mount: (container) => renderLoginPage(container, { onSuccess: completeAuthentication }) },
     { pattern: '/register', mount: renderRegisterPage },
@@ -90,8 +99,10 @@ function showAuth() {
 
 function showShell(session) {
   stopRouter();
+  stopShell();
   setSession(session);
-  const { outlet, refreshNav } = renderShell(appRoot, { onLogout: handleLoggedOut });
+  const { outlet, refreshNav, cleanup } = renderShell(appRoot, { onLogout: handleLoggedOut });
+  shellCleanup = cleanup;
   router = createRouter(routes, outlet, { afterRender: refreshNav });
   setNavigate(router.navigate);
   router.start();

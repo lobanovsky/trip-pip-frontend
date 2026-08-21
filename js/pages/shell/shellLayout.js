@@ -1,6 +1,6 @@
 import { el } from '../../lib/dom.js';
 import { logout as apiLogout } from '../../api/auth.js';
-import { getSession } from '../../state/session.js';
+import { getSession, subscribeSession } from '../../state/session.js';
 
 const NAV_ITEMS = [
   { href: '/', label: 'Напоминания' },
@@ -46,6 +46,9 @@ export function renderShell(container, { onLogout } = {}) {
 
   const session = getSession();
   const userLabel = el('span', { class: 'shell-user' }, session?.user?.fullName || session?.user?.email || '');
+  const unsubscribeSession = subscribeSession((nextSession) => {
+    userLabel.textContent = nextSession?.user?.fullName || nextSession?.user?.email || '';
+  });
 
   const logoutButton = el(
     'button',
@@ -102,6 +105,7 @@ export function renderShell(container, { onLogout } = {}) {
       setNavOpen(false);
       updateActiveNav(nav);
     },
+    cleanup: unsubscribeSession,
   };
 }
 

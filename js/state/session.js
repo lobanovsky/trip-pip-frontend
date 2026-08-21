@@ -17,6 +17,15 @@ export function clearSession() {
   setSession(null);
 }
 
+export function updateCurrentUser(updatedUser) {
+  if (!current || current.user?.id !== updatedUser?.id) return false;
+  setSession({
+    ...current,
+    user: { ...current.user, fullName: updatedUser.fullName },
+  });
+  return true;
+}
+
 export function subscribeSession(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);
