@@ -67,17 +67,17 @@ npm test
 который обслуживает несколько других проектов на этой же машине. Поэтому
 Caddy здесь работает только как внутренний HTTP-сервис на `:80`
 (`auto_https off`, адреса в Caddyfile с явной схемой `http://`) — TLS,
-порты 80/443 и сертификат Let's Encrypt для `app.trippip.ru`/`trippip.ru`/
-`www.trippip.ru` берёт на себя Traefik по Docker-лейблам на сервисе
-`frontend` в `docker-compose.yml`. Контейнер подключается сразу к двум
-сетям: `housekpr-network` (чтобы Traefik его обнаружил) и
-`trip-pip-network` (чтобы достучаться до `backend:8080`). Порт в лейбле
-Traefik закреплён явно (`loadbalancer.server.port=80`) — у образа Caddy
-дополнительно EXPOSE'ится порт `2019` (admin API без аутентификации), и
-без явного указания порта Traefik мог бы выбрать его вместо `80`.
+порты 80/443 и сертификат Let's Encrypt для `app.trippip.ru` берёт на себя
+Traefik по Docker-лейблам на сервисе `frontend` в `docker-compose.yml`.
+Контейнер подключается сразу к двум сетям: `housekpr-network` (чтобы
+Traefik его обнаружил) и `trip-pip-network` (чтобы достучаться до
+`backend:8080`). Порт в лейбле Traefik закреплён явно
+(`loadbalancer.server.port=80`) — у образа Caddy дополнительно EXPOSE'ится
+порт `2019` (admin API без аутентификации), и без явного указания порта
+Traefik мог бы выбрать его вместо `80`.
 
-`trippip.ru` и `www.trippip.ru` пока временно редиректят на
-`app.trippip.ru` — отдельный лендинг ещё не сделан.
+`trippip.ru` и `www.trippip.ru` больше не относятся к этому контейнеру —
+их обслуживает отдельный лендинг, `trip-pip-landing`.
 
 Деплой — через GitHub Actions (`.github/workflows/build-and-deploy-frontend.yml`):
 push в `master` собирает и публикует образ в Docker Hub, затем разворачивает

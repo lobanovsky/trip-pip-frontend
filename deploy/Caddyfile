@@ -27,10 +27,3 @@ http://app.trippip.ru {
 
 	encode gzip zstd
 }
-
-http://trippip.ru, http://www.trippip.ru {
-	# Лендинга пока нет — временный редирект на приложение.
-	# https:// в цели редиректа — верно: снаружи клиент видит TLS,
-	# который терминирует Traefik, а не этот контейнер.
-	redir https://app.trippip.ru{uri} permanent
-}
