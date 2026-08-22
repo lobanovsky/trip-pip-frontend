@@ -18,7 +18,7 @@ import { applicationsListPage } from './pages/applications/applicationsListPage.
 import { newApplicationPage, editApplicationPage } from './pages/applications/applicationFormPage.js';
 import { applicationDetailPage } from './pages/applications/applicationDetailPage.js';
 import { usersListPage } from './pages/users/usersListPage.js';
-import { remindersPage } from './pages/dashboard/remindersPage.js';
+import { overviewPage } from './pages/dashboard/remindersPage.js';
 import { transactionsPage } from './pages/finance/transactionsPage.js';
 import { revenuePage } from './pages/finance/revenuePage.js';
 import { analyticsPage } from './pages/analytics/analyticsPage.js';
@@ -27,7 +27,7 @@ import { setNavigate } from './state/nav.js';
 const appRoot = document.getElementById('app');
 
 const routes = [
-  { pattern: '/', mount: remindersPage },
+  { pattern: '/', mount: overviewPage },
   { pattern: '/tourists', mount: touristsListPage },
   // /new и /:id/edit должны идти раньше /:id — роутер отдаёт первый
   // совпавший маршрут, иначе id="new" попал бы в touristDetailPage.

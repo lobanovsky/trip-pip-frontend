@@ -952,7 +952,78 @@ textarea:focus {
   gap: var(--space-2);
 }
 
-/* Reminders dashboard */
+/* Overview dashboard */
+
+.overview-page > h1 {
+  margin-bottom: var(--space-4);
+}
+
+.overview-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.overview-metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.overview-metric-label,
+.overview-metric-message {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.overview-metric strong {
+  font-size: var(--font-size-xxl);
+  overflow-wrap: anywhere;
+}
+
+.overview-metric-message:empty {
+  display: none;
+}
+
+.overview-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.detail-page .overview-section-header h2 {
+  margin: 0;
+}
+
+.overview-destination {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 180px;
+}
+
+.overview-applications-table td:last-child {
+  white-space: nowrap;
+}
+
+.overview-reminders-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.detail-page .overview-reminders-grid section {
+  min-width: 0;
+  margin-bottom: 0;
+}
 
 .reminders-list {
   list-style: none;
@@ -1071,6 +1142,24 @@ textarea:focus {
 
   .analytics-metrics {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .overview-metrics,
+  .overview-reminders-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .overview-metric {
+    padding: var(--space-4);
+  }
+
+  .overview-section-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .overview-section-header select {
+    width: 100%;
   }
 
   .form-actions,

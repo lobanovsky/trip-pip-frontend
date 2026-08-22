@@ -4,7 +4,7 @@ import { getSession, subscribeSession } from '../../state/session.js';
 import { createIcon } from '../../ui/icon.js';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Напоминания', icon: 'bell' },
+  { href: '/', label: 'Обзор', icon: 'overview' },
   { href: '/tourists', label: 'Туристы', icon: 'tourist' },
   { href: '/applications', label: 'Заявки', icon: 'application' },
   { href: '/finance', label: 'Финансы', icon: 'wallet' },
