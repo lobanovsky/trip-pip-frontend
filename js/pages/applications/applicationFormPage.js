@@ -6,14 +6,17 @@ import { applyFormApiError } from '../../lib/apiErrors.js';
 import { sanitizeForApi } from '../../lib/payload.js';
 import { goTo } from '../../state/nav.js';
 import * as applicationsApi from '../../api/applications.js';
+import * as countriesApi from '../../api/countries.js';
 import * as touristsApi from '../../api/tourists.js';
 import { touristFullName, loadChannelOptions } from '../tourists/touristFields.js';
 import {
   APPLICATION_FORM_SECTIONS,
   applicationFieldsFactory,
   loadManagerOptions,
+  countryOptionsForApplication,
   emptyApplicationFormValues,
   applicationToFormValues,
+  normalizeApplicationInput,
 } from './applicationFields.js';
 
 // Виртуальные UI-поля (подписи для search-select), которых нет в
@@ -29,7 +32,13 @@ export function editApplicationPage(container, params) {
 }
 
 async function renderApplicationForm(container, { mode, id }) {
-  const [channelOptions, managerOptions] = await Promise.all([loadChannelOptions().catch(() => []), loadManagerOptions().catch(() => [])]);
+  const applicationPromise = mode === 'edit' ? applicationsApi.get(id) : Promise.resolve(null);
+  const [channelOptions, managerOptions, countriesResult, application] = await Promise.all([
+    loadChannelOptions().catch(() => []),
+    loadManagerOptions().catch(() => []),
+    countriesApi.list(),
+    applicationPromise,
+  ]);
 
   let initialValues = emptyApplicationFormValues;
   let version;
@@ -37,13 +46,13 @@ async function renderApplicationForm(container, { mode, id }) {
   const companions = []; // {id, label} — только для create; сервер сам добавляет заказчика
 
   if (mode === 'edit') {
-    const application = await applicationsApi.get(id);
     version = application.version;
     initialValues = await applicationToFormValues(application);
     pageTitle = `Заявка № ${application.number}`;
   }
 
-  const fields = applicationFieldsFactory({ channelOptions, managerOptions });
+  const countryOptions = countryOptionsForApplication(countriesResult.items || [], application?.countryCode || '');
+  const fields = applicationFieldsFactory({ channelOptions, managerOptions, countryOptions });
   const cancelHref = mode === 'edit' ? `/applications/${id}` : '/applications';
 
   let companionsSection = null;
@@ -100,7 +109,7 @@ async function renderApplicationForm(container, { mode, id }) {
     submitLabel: mode === 'edit' ? 'Сохранить' : 'Создать',
     onCancel: () => goTo(cancelHref),
     onSubmit: async (values) => {
-      const input = sanitizeForApi(fields, values);
+      const input = normalizeApplicationInput(sanitizeForApi(fields, values));
       for (const key of LABEL_KEYS) delete input[key];
 
       try {

@@ -4,7 +4,9 @@ import {
   APPLICATION_FORM_SECTIONS,
   applicationFieldsFactory,
   applicationToFormValues,
+  countryOptionsForApplication,
   emptyApplicationFormValues,
+  normalizeApplicationInput,
 } from './applicationFields.js';
 
 describe('application form sections', () => {
@@ -48,5 +50,34 @@ describe('application form sections', () => {
 
     assert.equal(withReference.tourOperatorReference, 'TO-123');
     assert.equal(withoutReference.tourOperatorReference, '');
+  });
+
+  test('uses countryCode instead of the read-only country name', async () => {
+    const fields = applicationFieldsFactory({ countryOptions: [{ value: 'TR', label: 'Турция' }] });
+    const values = await applicationToFormValues({ customerTouristId: 'customer-1', country: 'Турция', countryCode: 'TR', tourists: [] });
+
+    assert.equal(fields.some((field) => field.name === 'country'), false);
+    assert.equal(fields.find((field) => field.name === 'countryCode').options[1].value, 'TR');
+    assert.equal(values.countryCode, 'TR');
+    assert.equal('country' in values, false);
+  });
+
+  test('shows active countries and preserves the current inactive country', () => {
+    const countries = [
+      { code: 'TR', name: 'Турция', isActive: true },
+      { code: 'EG', name: 'Египет', isActive: false },
+    ];
+
+    assert.deepEqual(countryOptionsForApplication(countries), [{ value: 'TR', label: 'Турция' }]);
+    assert.deepEqual(countryOptionsForApplication(countries, 'EG'), [
+      { value: 'TR', label: 'Турция' },
+      { value: 'EG', label: 'Египет (скрыта)' },
+    ]);
+  });
+
+  test('normalizes city and resort before sending', () => {
+    const input = normalizeApplicationInput({ city: '  мОСКВА ', resort: 'КРАСНАЯ ПОЛЯНА', hotel: 'Rixos Premium' });
+    assert.deepEqual(input, { city: 'Москва', resort: 'Красная поляна', hotel: 'Rixos Premium' });
+    assert.equal(normalizeApplicationInput({ city: '  ', resort: null }).city, null);
   });
 });

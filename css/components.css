@@ -342,6 +342,35 @@ textarea:focus {
   white-space: nowrap;
 }
 
+.application-destination {
+  min-width: 230px;
+}
+
+.application-destination-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+}
+
+.application-country-flag {
+  font-size: var(--font-size-lg);
+  line-height: 1;
+}
+
+.application-destination-meta {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.application-money {
+  display: block;
+  min-width: 105px;
+  text-align: right;
+  white-space: nowrap;
+}
+
 .table-status {
   padding: var(--space-5);
   text-align: center;

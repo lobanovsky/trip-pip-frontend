@@ -9,6 +9,31 @@ import { ApiError } from '../../api/client.js';
 import * as applicationsApi from '../../api/applications.js';
 import { getReferences } from '../../api/references.js';
 import { formatDate, formatMoney } from '../../lib/format.js';
+import { APPLICATION_LIST_INITIAL_FILTERS, countryFlag, destinationLabel, touristCountLabel } from './applicationListLogic.js';
+
+function renderDestination(row) {
+  const flag = countryFlag(row.countryCode);
+  const details = [
+    row.tourOperatorReference ? `№ ${row.tourOperatorReference}` : '',
+    touristCountLabel(row.touristCount),
+  ].filter(Boolean);
+
+  return el('div', { class: 'application-destination' }, [
+    el('div', { class: 'application-destination-main' }, [
+      flag ? el('span', { class: 'application-country-flag', 'aria-hidden': 'true' }, flag) : null,
+      destinationLabel(row),
+    ]),
+    details.length ? el('div', { class: 'application-destination-meta' }, details.join(' · ')) : null,
+  ]);
+}
+
+function renderMoney(value, { benefit = false } = {}) {
+  const numeric = Number(value);
+  const modifier = benefit && value !== null && value !== undefined
+    ? numeric < 0 ? ' money-negative' : numeric > 0 ? ' money-positive' : ''
+    : '';
+  return el('span', { class: `application-money${modifier}` }, formatMoney(value, 'RUB') || '—');
+}
 
 export async function applicationsListPage(container) {
   const references = await getReferences().catch(() => ({ applicationStatuses: [] }));
@@ -35,11 +60,14 @@ export async function applicationsListPage(container) {
     columns: [
       { key: 'number', label: '№', render: (row) => el('a', { href: `/applications/${row.id}` }, row.number) },
       { key: 'status', label: 'Статус', render: (row) => statusBadge(row.status) },
-      { key: 'destination', label: 'Направление', render: (row) => [row.country, row.resort].filter(Boolean).join(', ') || '—' },
+      { key: 'destination', label: 'Направление', render: renderDestination },
       { key: 'dates', label: 'Даты', render: (row) => `${formatDate(row.departDate) || '—'} – ${formatDate(row.returnDate) || '—'}` },
-      { key: 'priceTotal', label: 'Стоимость', render: (row) => formatMoney(row.priceTotal, row.currency) },
+      { key: 'transferred', label: 'Туроператору', render: (row) => renderMoney(row.finance?.transferred) },
+      { key: 'netReceived', label: 'От туриста', render: (row) => renderMoney(row.finance?.netReceived) },
+      { key: 'agencyIncome', label: 'Выгода', render: (row) => renderMoney(row.finance?.agencyIncome, { benefit: true }) },
     ],
     fetchPage: (params) => applicationsApi.list(params),
+    initialFilters: APPLICATION_LIST_INITIAL_FILTERS,
     rowActions: (row) =>
       el('span', { class: 'row-actions' }, [
         el('a', { href: `/applications/${row.id}/edit`, class: 'btn btn-ghost' }, 'Изменить'),

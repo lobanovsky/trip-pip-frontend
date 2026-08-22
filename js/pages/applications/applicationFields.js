@@ -22,7 +22,7 @@ function payerLabel(payer) {
 
 // Не зависит от значений (в отличие от touristFieldsFactory/payersConfig.fields) —
 // ни одно поле здесь не показывается/скрывается по значению другого.
-export function applicationFieldsFactory({ channelOptions, managerOptions }) {
+export function applicationFieldsFactory({ channelOptions = [], managerOptions = [], countryOptions = [] }) {
   return [
     {
       type: 'search-select',
@@ -54,7 +54,7 @@ export function applicationFieldsFactory({ channelOptions, managerOptions }) {
       search: (q) => tourOperatorsApi.list({ q, limit: 10 }).then((r) => r.items.map((o) => ({ id: o.id, label: o.name }))),
     },
     textField('tourOperatorReference', 'Номер заявки туроператора', { section: 'trip', maxLength: 100 }),
-    textField('country', 'Страна', { section: 'trip' }),
+    selectField('countryCode', 'Страна', [{ value: '', label: 'Не указана' }, ...countryOptions], { section: 'trip' }),
     textField('city', 'Город', { section: 'trip' }),
     textField('resort', 'Курорт', { section: 'trip' }),
     textField('hotel', 'Отель', { section: 'trip' }),
@@ -79,7 +79,7 @@ export const emptyApplicationFormValues = {
   tourOperatorLabel: '',
   tourOperatorReference: '',
   acquisitionChannelId: '',
-  country: '',
+  countryCode: '',
   city: '',
   resort: '',
   hotel: '',
@@ -113,7 +113,7 @@ export async function applicationToFormValues(application) {
     tourOperatorLabel: tourOperator ? tourOperator.name : '',
     tourOperatorReference: application.tourOperatorReference || '',
     acquisitionChannelId: application.acquisitionChannelId || '',
-    country: application.country || '',
+    countryCode: application.countryCode || '',
     city: application.city || '',
     resort: application.resort || '',
     hotel: application.hotel || '',
@@ -124,5 +124,34 @@ export async function applicationToFormValues(application) {
     priceTotal: application.priceTotal || '',
     currency: application.currency || 'RUB',
     note: application.note || '',
+  };
+}
+
+export function countryOptionsForApplication(countries, currentCode = '') {
+  const options = countries
+    .filter((country) => country.isActive)
+    .map((country) => ({ value: country.code, label: country.name }));
+
+  if (currentCode && !options.some((option) => option.value === currentCode)) {
+    const current = countries.find((country) => country.code === currentCode);
+    options.push({ value: currentCode, label: current ? `${current.name} (скрыта)` : currentCode });
+  }
+
+  return options;
+}
+
+export function normalizeLocationName(value) {
+  if (value === null || value === undefined) return value;
+  const trimmed = String(value).trim();
+  if (!trimmed) return null;
+  const [first, ...rest] = [...trimmed];
+  return `${first.toLocaleUpperCase('ru-RU')}${rest.join('').toLocaleLowerCase('ru-RU')}`;
+}
+
+export function normalizeApplicationInput(input) {
+  return {
+    ...input,
+    city: normalizeLocationName(input.city),
+    resort: normalizeLocationName(input.resort),
   };
 }
