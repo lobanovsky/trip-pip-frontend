@@ -16,8 +16,8 @@ describe('analytics helpers', () => {
 
   test('sums revenue using money strings', () => {
     const totals = revenueTotals([
-      { receipts: '0.10', refunds: '0', transferred: '0', bonusIncome: '1.00', commission: '2.00', agencyIncome: '3.00' },
-      { receipts: '0.20', refunds: '0', transferred: '0', bonusIncome: '2.00', commission: '3.00', agencyIncome: '5.00' },
+      { receipts: '0.10', refunds: '0', transferred: '0', bonusIncome: '1.00', agencyIncome: '3.00' },
+      { receipts: '0.20', refunds: '0', transferred: '0', bonusIncome: '2.00', agencyIncome: '5.00' },
     ]);
     assert.equal(totals.receipts, '0.30');
     assert.equal(totals.agencyIncome, '8.00');

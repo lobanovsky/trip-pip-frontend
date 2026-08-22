@@ -28,7 +28,6 @@ function renderBalance(balance) {
     metric('Возвращено', formatMoney(balance.refunded, 'RUB')),
     metric('Чистое поступление', formatMoney(balance.netReceived, 'RUB')),
     metric('Перечислено туроператору', formatMoney(balance.transferred, 'RUB')),
-    metric('Комиссия агентства', formatMoney(balance.commission, 'RUB')),
     metric('Дополнительная выгода', formatMoney(balance.bonusIncome, 'RUB')),
     metric('Комиссии эквайринга', formatMoney(balance.acquiringFees, 'RUB')),
     metric('Доход агентства', formatMoney(balance.agencyIncome, 'RUB')),

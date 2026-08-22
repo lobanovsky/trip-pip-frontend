@@ -78,7 +78,6 @@ function renderRevenue(response) {
   return [
     el('div', { class: 'analytics-metrics' }, [
       metric('Доход агентства', formatMoney(totals.agencyIncome, 'RUB')),
-      metric('Комиссия', formatMoney(totals.commission, 'RUB')),
       metric('Доп. выгода', formatMoney(totals.bonusIncome, 'RUB')),
       metric('Поступления', formatMoney(totals.receipts, 'RUB')),
       metric('Возвраты', formatMoney(totals.refunds, 'RUB')),

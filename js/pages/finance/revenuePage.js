@@ -11,7 +11,6 @@ const COLUMNS = [
   ['refunds', 'Возвраты'],
   ['transferred', 'Туроператорам'],
   ['bonusIncome', 'Доп. выгода'],
-  ['commission', 'Комиссия'],
   ['agencyIncome', 'Доход агентства'],
 ];
 
@@ -79,7 +78,7 @@ export function revenuePage(container) {
   const help = el(
     'p',
     { class: 'field-help revenue-help' },
-    'Комиссия заявки относится к периоду последнего перевода туроператору. Отчёт предназначен для управленческого учёта.',
+    'Доход агентства — деньги, полученные от туриста за вычетом перечисленного туроператору, по датам самих операций. Отчёт предназначен для управленческого учёта.',
   );
   container.replaceChildren(el('div', { class: 'page finance-page' }, [...renderFinanceHeader('revenue'), error, form, help, result]));
   handleSubmit();

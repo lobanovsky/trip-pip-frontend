@@ -11,6 +11,6 @@ export function barPercent(value, max) {
 }
 
 export function revenueTotals(periods) {
-  const keys = ['receipts', 'refunds', 'transferred', 'bonusIncome', 'commission', 'agencyIncome'];
+  const keys = ['receipts', 'refunds', 'transferred', 'bonusIncome', 'agencyIncome'];
   return Object.fromEntries(keys.map((key) => [key, sumMoney(periods.map((period) => period[key]))]));
 }
