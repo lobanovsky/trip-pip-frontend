@@ -1,7 +1,7 @@
 import { el } from '../lib/dom.js';
-import { computePageInfo, nextOffset, prevOffset } from './tableLogic.js';
+import { computePageInfo, nextOffset, nextSort, prevOffset, sortState } from './tableLogic.js';
 
-// columns: [{key, label, headerClass?, render?(row) -> Node|string}]
+// columns: [{key, label, headerClass?, sort?: {asc, desc, initial?}, render?(row) -> Node|string}]
 // fetchPage({limit, offset, ...filters}) -> Promise<{items, total, limit, offset}>
 export function createDataTable({
   columns,
@@ -16,11 +16,8 @@ export function createDataTable({
   let offset = 0;
   let requestToken = 0;
 
-  const thead = el(
-    'thead',
-    {},
-    el('tr', {}, [...columns.map((col) => el('th', { class: col.headerClass }, col.label)), rowActions ? el('th', { class: 'col-actions' }) : null]),
-  );
+  const headerCells = columns.map((column) => createHeaderCell(column));
+  const thead = el('thead', {}, el('tr', {}, [...headerCells, rowActions ? el('th', { class: 'col-actions' }) : null]));
   const tbody = el('tbody');
   const table = el('table', { class: 'data-table' }, [thead, tbody]);
   const status = el('div', { class: 'table-status' });
@@ -33,7 +30,37 @@ export function createDataTable({
   function setFilters(patch) {
     filters = { ...filters, ...patch };
     offset = 0;
+    updateSortHeaders();
     load();
+  }
+
+  function createHeaderCell(column) {
+    const cell = el('th', { class: column.headerClass });
+    if (!column.sort) {
+      cell.append(column.label);
+      return cell;
+    }
+
+    const button = el('button', {
+      type: 'button',
+      class: 'table-sort-button',
+      title: `Сортировать: ${column.label}`,
+      onclick: () => setFilters({ sort: nextSort(filters.sort, column.sort) }),
+    }, [el('span', {}, column.label), el('span', { class: 'table-sort-indicator', 'aria-hidden': 'true' })]);
+    cell.append(button);
+    return cell;
+  }
+
+  function updateSortHeaders() {
+    columns.forEach((column, index) => {
+      if (!column.sort) return;
+      const state = sortState(filters.sort, column.sort);
+      const cell = headerCells[index];
+      const button = cell.querySelector('.table-sort-button');
+      cell.setAttribute('aria-sort', state.direction);
+      button.classList.toggle('is-active', state.active);
+      button.querySelector('.table-sort-indicator').textContent = state.indicator;
+    });
   }
 
   async function load() {
@@ -118,6 +145,7 @@ export function createDataTable({
     );
   }
 
+  updateSortHeaders();
   load();
 
   return { element: root, setFilters, refresh: load };

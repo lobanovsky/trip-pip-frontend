@@ -20,3 +20,17 @@ export function nextOffset(offset, limit) {
 export function prevOffset(offset, limit) {
   return Math.max(0, offset - limit);
 }
+
+export function sortState(currentSort, { asc, desc, initial } = {}) {
+  if (currentSort === desc) return { active: true, direction: 'descending', indicator: '↓' };
+  if (currentSort === asc) return { active: true, direction: 'ascending', indicator: '↑' };
+  if (initial && currentSort === initial) return { active: true, direction: 'other', indicator: '↑' };
+  return { active: false, direction: 'none', indicator: '↕' };
+}
+
+export function nextSort(currentSort, { asc, desc, initial } = {}) {
+  if (currentSort === asc) return desc;
+  if (currentSort === desc) return asc;
+  if (initial && currentSort === initial) return desc;
+  return asc;
+}

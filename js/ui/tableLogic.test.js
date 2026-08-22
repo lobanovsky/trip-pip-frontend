@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { computePageInfo, nextOffset, prevOffset } from './tableLogic.js';
+import { computePageInfo, nextOffset, nextSort, prevOffset, sortState } from './tableLogic.js';
 
 describe('computePageInfo', () => {
   test('first page of a multi-page result', () => {
@@ -34,5 +34,26 @@ describe('nextOffset / prevOffset', () => {
   test('prevOffset never goes below zero', () => {
     assert.equal(prevOffset(10, 25), 0);
     assert.equal(prevOffset(50, 25), 25);
+  });
+});
+
+describe('sortable column state', () => {
+  const sort = { asc: 'departDate', desc: '-departDate', initial: 'upcomingDepartDate' };
+
+  test('marks the initial special order as active', () => {
+    assert.deepEqual(sortState('upcomingDepartDate', sort), { active: true, direction: 'other', indicator: '↑' });
+  });
+
+  test('toggles an active column and activates an inactive column ascending', () => {
+    assert.equal(nextSort('upcomingDepartDate', sort), '-departDate');
+    assert.equal(nextSort('-departDate', sort), 'departDate');
+    assert.equal(nextSort('departDate', sort), '-departDate');
+    assert.equal(nextSort('number', sort), 'departDate');
+  });
+
+  test('reports ascending, descending and inactive states', () => {
+    assert.equal(sortState('departDate', sort).direction, 'ascending');
+    assert.equal(sortState('-departDate', sort).direction, 'descending');
+    assert.deepEqual(sortState('number', sort), { active: false, direction: 'none', indicator: '↕' });
   });
 });

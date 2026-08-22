@@ -58,10 +58,15 @@ export async function applicationsListPage(container) {
 
   const dataTable = createDataTable({
     columns: [
-      { key: 'number', label: '№', render: (row) => el('a', { href: `/applications/${row.id}` }, row.number) },
+      { key: 'number', label: '№', sort: { asc: 'number', desc: '-number' }, render: (row) => el('a', { href: `/applications/${row.id}` }, row.number) },
       { key: 'status', label: 'Статус', render: (row) => statusBadge(row.status) },
       { key: 'destination', label: 'Направление', render: renderDestination },
-      { key: 'dates', label: 'Даты', render: (row) => `${formatDate(row.departDate) || '—'} – ${formatDate(row.returnDate) || '—'}` },
+      {
+        key: 'dates',
+        label: 'Даты',
+        sort: { asc: 'departDate', desc: '-departDate', initial: 'upcomingDepartDate' },
+        render: (row) => `${formatDate(row.departDate) || '—'} – ${formatDate(row.returnDate) || '—'}`,
+      },
       { key: 'transferred', label: 'Туроператору', headerClass: 'col-money', render: (row) => renderMoney(row.finance?.transferred) },
       { key: 'netReceived', label: 'От туриста', headerClass: 'col-money', render: (row) => renderMoney(row.finance?.netReceived) },
       { key: 'agencyIncome', label: 'Выгода', headerClass: 'col-money', render: (row) => renderMoney(row.finance?.agencyIncome, { benefit: true }) },
