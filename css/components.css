@@ -342,6 +342,10 @@ textarea:focus {
   white-space: nowrap;
 }
 
+.data-table th.col-money {
+  text-align: right;
+}
+
 .application-destination {
   min-width: 230px;
 }

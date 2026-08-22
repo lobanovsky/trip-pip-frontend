@@ -1,7 +1,7 @@
 import { el } from '../lib/dom.js';
 import { computePageInfo, nextOffset, prevOffset } from './tableLogic.js';
 
-// columns: [{key, label, render?(row) -> Node|string}]
+// columns: [{key, label, headerClass?, render?(row) -> Node|string}]
 // fetchPage({limit, offset, ...filters}) -> Promise<{items, total, limit, offset}>
 export function createDataTable({
   columns,
@@ -19,7 +19,7 @@ export function createDataTable({
   const thead = el(
     'thead',
     {},
-    el('tr', {}, [...columns.map((col) => el('th', {}, col.label)), rowActions ? el('th', { class: 'col-actions' }) : null]),
+    el('tr', {}, [...columns.map((col) => el('th', { class: col.headerClass }, col.label)), rowActions ? el('th', { class: 'col-actions' }) : null]),
   );
   const tbody = el('tbody');
   const table = el('table', { class: 'data-table' }, [thead, tbody]);
