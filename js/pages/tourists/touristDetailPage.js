@@ -17,6 +17,10 @@ function renderFieldList(items) {
 
 const GENDER_LABELS = { male: 'Мужской', female: 'Женский' };
 
+function documentByKind(tourist, kind) {
+  return (tourist.documents || []).find((document) => document.kind === kind) || {};
+}
+
 export async function touristDetailPage(container, params) {
   const { id } = params;
   const tourist = await touristsApi.get(id);
@@ -63,26 +67,39 @@ export async function touristDetailPage(container, params) {
     ]),
   ]);
 
+  const passport = documentByKind(tourist, 'rf_passport');
   const passportSection = el('section', {}, [
-    el('h2', {}, 'Внутренний паспорт'),
+    el('h2', {}, 'Паспорт РФ'),
     renderFieldList([
-      ['Серия', tourist.passportSeries],
-      ['Номер', tourist.passportNumber],
-      ['Кем выдан', tourist.passportIssuedBy],
-      ['Дата выдачи', formatDate(tourist.passportIssueDate)],
-      ['Код подразделения', tourist.passportDivisionCode],
+      ['Серия', passport.series],
+      ['Номер', passport.number],
+      ['Кем выдан', passport.issuedBy],
+      ['Дата выдачи', formatDate(passport.issueDate)],
+      ['Код подразделения', passport.divisionCode],
     ]),
   ]);
 
+  const intlPassport = documentByKind(tourist, 'intl_passport');
   const intlPassportSection = el('section', {}, [
     el('h2', {}, 'Загранпаспорт'),
     renderFieldList([
-      ['Номер', tourist.intlPassportNumber],
-      ['Фамилия латиницей', tourist.intlPassportLastName],
-      ['Имя латиницей', tourist.intlPassportFirstName],
-      ['Кем выдан', tourist.intlPassportAuthority],
-      ['Дата выдачи', formatDate(tourist.intlPassportIssueDate)],
-      ['Срок действия', formatDate(tourist.intlPassportExpiryDate)],
+      ['Номер', intlPassport.number],
+      ['Фамилия латиницей', intlPassport.lastName],
+      ['Имя латиницей', intlPassport.firstName],
+      ['Кем выдан', intlPassport.issuedBy],
+      ['Дата выдачи', formatDate(intlPassport.issueDate)],
+      ['Срок действия', formatDate(intlPassport.expiryDate)],
+    ]),
+  ]);
+
+  const birthCertificate = documentByKind(tourist, 'birth_certificate');
+  const birthCertificateSection = el('section', {}, [
+    el('h2', {}, 'Свидетельство о рождении'),
+    renderFieldList([
+      ['Серия', birthCertificate.series],
+      ['Номер', birthCertificate.number],
+      ['Кем выдано', birthCertificate.issuedBy],
+      ['Дата выдачи', formatDate(birthCertificate.issueDate)],
     ]),
   ]);
 
@@ -111,6 +128,14 @@ export async function touristDetailPage(container, params) {
   ]);
 
   container.replaceChildren(
-    el('div', { class: 'page detail-page' }, [header, mainSection, passportSection, intlPassportSection, applicationsSection, historySection]),
+    el('div', { class: 'page detail-page' }, [
+      header,
+      mainSection,
+      passportSection,
+      intlPassportSection,
+      birthCertificateSection,
+      applicationsSection,
+      historySection,
+    ]),
   );
 }

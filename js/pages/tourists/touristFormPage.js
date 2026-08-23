@@ -2,6 +2,7 @@ import { el } from '../../lib/dom.js';
 import { createForm } from '../../ui/form.js';
 import { toast } from '../../ui/toast.js';
 import { applyFormApiError } from '../../lib/apiErrors.js';
+import { ApiError } from '../../api/client.js';
 import { goTo } from '../../state/nav.js';
 import * as touristsApi from '../../api/tourists.js';
 import * as partnersApi from '../../api/partners.js';
@@ -12,6 +13,7 @@ import {
   touristFieldsFactory,
   touristToFormValues,
   touristValuesToInput,
+  mapTouristDocumentErrors,
   emptyTouristFormValues,
 } from './touristFields.js';
 
@@ -79,6 +81,10 @@ async function renderTouristForm(container, { mode, id }) {
           goTo(`/tourists/${created.id}`);
         }
       } catch (err) {
+        if (err instanceof ApiError && err.code === 'validation_failed') {
+          form.setFieldErrors(mapTouristDocumentErrors(err.fields, input.documents));
+          return;
+        }
         applyFormApiError(form, err, 'Не удалось сохранить туриста');
       }
     },

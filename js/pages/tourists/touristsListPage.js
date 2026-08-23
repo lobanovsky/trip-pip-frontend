@@ -6,7 +6,7 @@ import { toast } from '../../ui/toast.js';
 import { ApiError } from '../../api/client.js';
 import * as touristsApi from '../../api/tourists.js';
 import { touristFullName, loadChannelOptions } from './touristFields.js';
-import { formatPhone, formatDate } from '../../lib/format.js';
+import { formatPhone } from '../../lib/format.js';
 
 export async function touristsListPage(container) {
   const channelOptions = await loadChannelOptions().catch(() => []);
@@ -34,8 +34,6 @@ export async function touristsListPage(container) {
       { key: 'fullName', label: 'ФИО', render: (row) => el('a', { href: `/tourists/${row.id}` }, touristFullName(row)) },
       { key: 'phone', label: 'Телефон', render: (row) => formatPhone(row.phone) },
       { key: 'email', label: 'Email' },
-      { key: 'intlPassportNumber', label: 'Загранпаспорт' },
-      { key: 'intlPassportExpiryDate', label: 'Срок действия', render: (row) => formatDate(row.intlPassportExpiryDate) },
     ],
     fetchPage: (params) => touristsApi.list(params),
     rowActions: (row) =>
